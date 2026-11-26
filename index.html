@@ -16,13 +16,16 @@ layout: bttf
   <section id="intro"  class="chapter">
     <h2>Hey there!</h2>
   
-    <p>If you're reading this it probably means you're lost in the current stock market.</p>
+    <p>If you're reading this it probably means you're lost in the current stock market...</p>
 
-    <p class="todo">ADD FIGURE: something showcasing NASDAQ from 1980 to now </p>
+    <figure class="plot">
+      <div class="plot-frame" data-src="{{ '/assets/plots/2025_treemap.html' | relative_url }}"></div>
+      <figcaption>The NASDAQ on 31 December 2025. Each block is a company, sized by its market value and coloured by its 2025 return. Companies are grouped by sector using SIC industry codes. The 300 largest firms are shown individually; all smaller ones are merged into one block per sector. Hover for details, click a sector to zoom. Data: CRSP.</figcaption>
+    </figure>
 
     <p> Are you trying to understand what is currently happening in the financial world by anxiously checking the price of an NVIDIA stock every hour?</p> 
 
-    <p>Then you're looking at the markets all wrong! To understand why prices soar and crash today, we can't just look at the present. We have to go back—back to the birth of the modern NASDAQ and beyond to see how market cycles truly behave!</p>
+    <p>Then you're looking at the market all wrong! To understand why prices soar and crash today, we can't just look at the present. We have to go back—back to the birth of the modern NASDAQ and beyond to see how the market truly behaves!</p>
 
     <p>Grab your flux capacitor. We are taking a data-driven journey through history to decode how market bubbles inflate, pop, and repeat.</p>
 
@@ -37,15 +40,14 @@ layout: bttf
 
     <h3>Fuel for the time machine</h3>
 
-    <p>
-      Not so fast! My time machine needs fuel, data to be able to interpret what has been happening these past four decades.
-    </p>
+    <p>Not so fast! To go back in time we need a time machine that pinpoints bubbles so we can analyze them.</p>
 
-    <p>
-      We will be using the following datasets:
-    </p>
+    <p>This is why my first goal is to build a bubble detector, and this detector needs fuel, we will need data to be able to interpret what has been happening these past four decades!</p>
+
+    <p>Thankfully I have already done my reasearch and we will be using the following datasets:</p>
 
     <div class="data-cards">
+      <div class="data-card"><strong>NASDAQ Dataset</strong><p>Historical daily prices of Nasdaq-traded stocks and ETFs</p></div>
       <div class="data-card"><strong>CRSP</strong><p>Daily prices and returns of every NASDAQ stock since 1980</p></div>
       <div class="data-card"><strong>Compustat</strong><p>Company fundamentals: earnings, sales, book value</p></div>
       <div class="data-card"><strong>Fama-French</strong><p>Market and risk factors to separate risk from hype</p></div>
@@ -53,23 +55,26 @@ layout: bttf
     </div>
 
     <h3>But What is a Bubble? </h3>
-      <p>
-          Now that we have relevant data, you must understand what a bubble is. At its core, a positive bubble happens when a stock's market price stays persistently above its fundamental value.
-      </p>
-      <p>
-          But don't be scared of all that gibberish just now, simply think of market price as what traders are willing to pay right now, and fundamental value as what the business is worth based on expected future cash flows or dividends and the risk investors take.
-      </p>
 
-      <p>
-          However estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.
-      </p>
-        <p>
-          So instead of claiming we can observe "true" value directly, we must build a detector that asks a sharper, testable question: <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong>
-      </p>
+      <p>Now that we have enough fuel, you must understand what a bubble is. At its core, a bubble happens when a stock's market price stays persistently above its fundamental value.</p>
+      
+      <p>But don't be scared of all that gibberish just now, simply think of market price as what traders are willing to pay right now, and fundamental value as what the business is worth based on expected future cash flows, dividends and the risk investors take.</p>
+
+      <p>However estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.</p>
+      <p>So instead of claiming we can observe "true" value directly, our detector must ask a sharper, testable question: <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong></p>
+
+      <figure class="plot">
+        <div class="plot-frame" data-src="{{ '/assets/plots/cisco_price_vs_revenue.html' | relative_url }}"></div>
+        <figcaption></figcaption>
+      </figure>
+
+      <div class="todo">
+        <strong>TODO:</strong> Plot added (Cisco market value vs yearly revenue during dot com era). Next step: write the plot commentary & data story text.
+      </div>
 
     <h3>Building the Bubble Radar™</h3>
     <p>
-        We want to detect bubbles so it is only fair we build a special tool : a Bubble Radar™.
+        Now let's get to the interesting part, building my Bubble Radar™.
     </p>
     <p> A single test over decades of data can miss short-lived run-ups, so we use the <strong>Generalized Supremum Augmented Dickey&ndash;Fuller (GSADF)</strong> test alongside the <strong>Backward Supremum ADF (BSADF)</strong> sequence.</p>
     <ul style="font-family: 'Share Tech Mono', monospace; padding-left: 22px;">
@@ -97,6 +102,8 @@ layout: bttf
   <section id="detection" class="chapter">
 
     <h2>Let's Dive In!</h2>
+
+    <p>Are you ready to go back in time now??</p>
 
     <div class="era-timeline">
       <span id="current-year" class="era-timeline__year">2026</span>
@@ -164,12 +171,12 @@ layout: bttf
 
     <h2>Bubble comparison</h2>
       <p>
-          compare bubbles
+          Now that we have bubbles we need to interpret them.
       </p>
 
     <h2>Market study</h2>
       <p>
-          Markets
+        But bubbles can tell us much more, they're symptoms of a bigger pathology: market behaviour.
       </p>
       
     
