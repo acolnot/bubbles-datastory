@@ -40,7 +40,7 @@ layout: bttf
 
     <h3>Fuel for the time machine</h3>
 
-    <p>Not so fast! To go back in time we need a time machine that pinpoints bubbles so we can analyze them.</p>
+    <p>Not so fast! To go back in time we need a machine that pinpoints bubbles so we can analyze them.</p>
 
     <p>This is why my first goal is to build a bubble detector, and this detector needs fuel, we will need data to be able to interpret what has been happening these past four decades!</p>
 
@@ -60,39 +60,43 @@ layout: bttf
       
       <p>But don't be scared of all that gibberish just now, simply think of market price as what traders are willing to pay right now, and fundamental value as what the business is worth based on expected future cash flows, dividends and the risk investors take.</p>
 
-      <p>However estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.</p>
-      <p>So instead of claiming we can observe "true" value directly, our detector must ask a sharper, testable question: <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong></p>
+      <p>Wait! Maybe I am talking to much, let me show you what a bubble looks like instead...</p>
 
       <figure class="plot">
-        <div class="plot-frame" data-src="{{ '/assets/plots/cisco_price_vs_revenue.html' | relative_url }}"></div>
-        <figcaption></figcaption>
+        <div class="plot-frame" data-src="{{ '/assets/plots/bubble_def_cisco.html' | relative_url }}"></div>
+        <figcaption>
+          <strong>Cisco, 1995–2003: market value vs estimated fundamental value.</strong>
+          <br>Market value (orange line): share price * number of shares at the end of each month, from CRSP.
+          <br>Fundamental value estimate (blue line): yearly revenue from Compustat  * January 1995 price-to-sales ratio i.e. what Cisco would be worth if investors had kept valuing each dollar of sales as before the mania.
+          <br>Revenue is reported once a year, so the estimate moves in steps, and both lines start equal by construction. The shaded gap is how far the price ran above this estimate. Log scale, US$ billions.
+        </figcaption>
       </figure>
 
-      <div class="todo">
-        <strong>TODO:</strong> Plot added (Cisco market value vs yearly revenue during dot com era). Next step: write the plot commentary & data story text.
-      </div>
+      <p>However estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.</p>
+      <p>So maybe our definition of a bubble is too simple and the detector we must ask a sharper, testable question: <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong></p>
 
+      
     <h3>Building the Bubble Radar™</h3>
-    <p>
-        Now let's get to the interesting part, building my Bubble Radar™.
-    </p>
-    <p> A single test over decades of data can miss short-lived run-ups, so we use the <strong>Generalized Supremum Augmented Dickey&ndash;Fuller (GSADF)</strong> test alongside the <strong>Backward Supremum ADF (BSADF)</strong> sequence.</p>
-    <ul style="font-family: 'Share Tech Mono', monospace; padding-left: 22px;">
-        <li style="margin-bottom: 10px;"><strong>Scanning overlapping windows:</strong> Instead of looking at just one fixed timeframe, GSADF tests across many sub-windows of different lengths and dates to catch episodes where log prices accelerate explosively.</li>
-        <li style="margin-bottom: 10px;"><strong>Dating the episodes:</strong> BSADF tracks across endpoints to help pinpoint when explosive behavior appears and fades.</li>
-    </ul>
+      <p>
+          Now let's get to the interesting part, building my Bubble Radar™.
+      </p>
+      <p> A single test over decades of data can miss short-lived run-ups, so we use the <strong>Generalized Supremum Augmented Dickey&ndash;Fuller (GSADF)</strong> test alongside the <strong>Backward Supremum ADF (BSADF)</strong> sequence.</p>
+      <ul style="font-family: 'Share Tech Mono', monospace; padding-left: 22px;">
+          <li style="margin-bottom: 10px;"><strong>Scanning overlapping windows:</strong> Instead of looking at just one fixed timeframe, GSADF tests across many sub-windows of different lengths and dates to catch episodes where log prices accelerate explosively.</li>
+          <li style="margin-bottom: 10px;"><strong>Dating the episodes:</strong> BSADF tracks across endpoints to help pinpoint when explosive behavior appears and fades.</li>
+      </ul>
 
-      <p><strong>But beware of our results!</strong></p>
-    <p>
-        Before thinking we have a foolproof method to detect bubbles we mustn't forget: our radar only detects candidate bubbles, passing our test flags evidence against a non-explosive baseline model, not automatic proof of a bubble or a guaranteed crash.
-    </p>
-    <p>
-        Before trusting any signal across decades, the data has to be reliable:
-    </p>
-    <ul style="font-family: 'Share Tech Mono', monospace; padding-left: 22px;">
-        <li style="margin-bottom: 10px;"><strong>Consistent histories:</strong> We rely on split-adjusted price histories (such as CRSP) and track securities carefully—including delisted firms and ticker changes—so corporate actions don't look like fake price explosions.</li>
-        <li><strong>Monte Carlo reality check:</strong> Testing many windows can create false alarms by chance. We compare observed statistics against simulated non-explosive random walks to measure statistical significance.</li>
-    </ul>
+        <p><strong>But beware of our results!</strong></p>
+      <p>
+          Before thinking we have a foolproof method to detect bubbles we mustn't forget: our radar only detects candidate bubbles, passing our test flags evidence against a non-explosive baseline model, not automatic proof of a bubble or a guaranteed crash.
+      </p>
+      <p>
+          Before trusting any signal across decades, the data has to be reliable:
+      </p>
+      <ul style="font-family: 'Share Tech Mono', monospace; padding-left: 22px;">
+          <li style="margin-bottom: 10px;"><strong>Consistent histories:</strong> We rely on split-adjusted price histories (such as CRSP) and track securities carefully—including delisted firms and ticker changes—so corporate actions don't look like fake price explosions.</li>
+          <li><strong>Monte Carlo reality check:</strong> Testing many windows can create false alarms by chance. We compare observed statistics against simulated non-explosive random walks to measure statistical significance.</li>
+      </ul>
 
   </section>
 
