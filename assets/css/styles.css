@@ -72,7 +72,7 @@ body {
 .era-timeline__stop:hover, .era-timeline__stop.active { color: #C05212; }
 .era-timeline__marker { position: absolute; top: -8px; left: 0; transform: translateX(-50%);
   color: #C05212; transition: left .8s ease-in-out; }
-
+.era { min-height: 80vh; }
 
 /* usual html tags */
 h1, h2, h3, h4, h5, h6 {
