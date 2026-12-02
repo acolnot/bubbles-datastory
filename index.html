@@ -72,35 +72,34 @@ layout: bttf
         </figcaption>
       </figure>
 
-      <p>However estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.</p>
-      <p>So maybe our definition of a bubble is too simple and the detector we must ask a sharper, testable question: <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong></p>
+      <p>However accurately estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.</p>
+      <p>So maybe our definition of a bubble is too simple and the detector must ask a sharper, testable question: <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong></p>
 
       
     <h3>Building the Bubble Radar™</h3>
-      <p>
-          Now let's get to the interesting part, building my Bubble Radar™.
-      </p>
-      <p> A single test over decades of data can miss short-lived run-ups, so we use the <strong>Generalized Supremum Augmented Dickey&ndash;Fuller (GSADF)</strong> test alongside the <strong>Backward Supremum ADF (BSADF)</strong> sequence.</p>
-      <ul style="font-family: 'Share Tech Mono', monospace; padding-left: 22px;">
-          <li style="margin-bottom: 10px;"><strong>Scanning overlapping windows:</strong> Instead of looking at just one fixed timeframe, GSADF tests across many sub-windows of different lengths and dates to catch episodes where log prices accelerate explosively.</li>
-          <li style="margin-bottom: 10px;"><strong>Dating the episodes:</strong> BSADF tracks across endpoints to help pinpoint when explosive behavior appears and fades.</li>
-      </ul>
 
-        <p><strong>But beware of our results!</strong></p>
-      <p>
-          Before thinking we have a foolproof method to detect bubbles we mustn't forget: our radar only detects candidate bubbles, passing our test flags evidence against a non-explosive baseline model, not automatic proof of a bubble or a guaranteed crash.
+      <p>Now let's get to the interesting part, building my Bubble Radar™.</p>
+
+      <p>The radar reads weekly prices and follows each NASDAQ security using its permanent ID so we can resist ticker changes and keep firms that later delisted, we want to minimise survivor bias to have reliable results.</p>
+      
+      <p>We also adjust prices for splits, take the last valid NASDAQ price each week and use the longest stretch with at least 104 consecutive weeks. Nobody will get a spot in the bubble catalogue just for splitting a share in two!</p>
+
+      <p>But before we take it for a spin, we need to tune the radar (I promise we will keep the maths and theory brief).</p>
+      
+      <p>A few extraordinary months can get lost in thirty years of prices, so we use the <strong>Generalized Supremum Augmented Dickey–Fuller</strong> test. It slides both ends of a window along the stock’s history and tests for each window whether movements in log price tend to amplify over time. As you might have guessed, we keep the strongest reading.</p>
+      
+      <p>Then we use <strong>Monte Carlo</strong> to distinguish chance from statistically significant events. Indeed, even a random walk can have a spectacular stretch if we get to choose the dates afterwards. 
+        So we simulate 1,200 random walks at each of 11 reference lengths, with Gaussian changes in log price and no drift. We let every simulated history pick its strongest window too. We then estimate how often chance produces a reading at least as high as the stock’s. 
+        A stock passes our first screen if its approximate p-value is 5% or less.</p>
+      
+      <p><strong>Backward Supremum ADF</strong> puts dates on the signal. For a stock that passes, we fix the ending week and scan backwards across possible starting weeks. 
+        The BSADF is the strongest reading for that ending week. We repeat this week by week and shade a run once it spends at least three consecutive weeks above its simulated 95% threshold. 
+        The shading covers the first through the last qualifying week.
       </p>
-      <p>
-          Before trusting any signal across decades, the data has to be reliable:
-      </p>
-      <ul style="font-family: 'Share Tech Mono', monospace; padding-left: 22px;">
-          <li style="margin-bottom: 10px;"><strong>Consistent histories:</strong> We rely on split-adjusted price histories (such as CRSP) and track securities carefully—including delisted firms and ticker changes—so corporate actions don't look like fake price explosions.</li>
-          <li><strong>Monte Carlo reality check:</strong> Testing many windows can create false alarms by chance. We compare observed statistics against simulated non-explosive random walks to measure statistical significance.</li>
-      </ul>
+
+      <p>There, we made it through the maths without a single equation! Now we can finally explore the data and you can see the bubbles for yourself!</p>
 
   </section>
-
-  <hr>
 
   <!-- Section 3: Detection -->
   <section id="detection" class="chapter">
@@ -173,12 +172,14 @@ layout: bttf
   <!-- Section 3: Core Data Analysis -->
   <section id="analysis"   class="chapter">
 
-    <h2>Bubble comparison</h2>
+    <h2>Learning from the Past</h2>
+
+    <h3>Bubble comparison</h3>
       <p>
           Now that we have bubbles we need to interpret them.
       </p>
 
-    <h2>Market study</h2>
+    <h3>Market study</h3>
       <p>
         But bubbles can tell us much more, they're symptoms of a bigger pathology: market behaviour.
       </p>
