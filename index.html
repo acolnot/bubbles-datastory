@@ -19,7 +19,7 @@ layout: bttf
     <p>If you're reading this it probably means you're lost in the current stock market...</p>
 
     <figure class="plot">
-      <div class="plot-frame" data-src="{{ '/assets/plots/2025_treemap.html' | relative_url }}"></div>
+      <div class="plot-frame" data-src="{{ '/assets/plots/intro/2025_treemap.html' | relative_url }}"></div>
       <figcaption>The NASDAQ on 31 December 2025. Each block is a company, sized by its market value and coloured by its 2025 return. Companies are grouped by sector using SIC industry codes. The 300 largest firms are shown individually; all smaller ones are merged into one block per sector. Hover for details, click a sector to zoom. Data: CRSP.</figcaption>
     </figure>
 
@@ -63,7 +63,7 @@ layout: bttf
       <p>Wait! Maybe I am talking to much, let me show you what a bubble looks like instead...</p>
 
       <figure class="plot">
-        <div class="plot-frame" data-src="{{ '/assets/plots/bubble_def_cisco.html' | relative_url }}"></div>
+        <div class="plot-frame" data-src="{{ '/assets/plots/intro/bubble_def_cisco.html' | relative_url }}"></div>
         <figcaption>
           <strong>Cisco, 1995–2003: market value vs estimated fundamental value.</strong>
           <br>Market value (orange line): share price * number of shares at the end of each month, from CRSP.
@@ -180,9 +180,126 @@ layout: bttf
       </p>
 
     <h3>Market study</h3>
-      <p>
-        But bubbles can tell us much more, they're symptoms of a bigger pathology: market behaviour.
-      </p>
-      
+
+    <p>But don't think we're finished just yet ! Bubbles are just one way to look at the NASDAQ. 
+      Those individual stock level events don't explain everything. 
+      We need to travel further and go from a micro to a macro view of the market. 
+      Our goal now will be to look at how the NASDAQ moves through market cycles and states.
+    </p>
+
+    <p>As you probably guessed I am not going to let you go into this alone nor without any roadmap, to study the state of the market we need to properly define what this means to us.</p>
+
+    <h4>What makes a market?</h4>
+
+    <p>Instead of looking at daily stock entries per ticker we want to look at the NASDAQ as a whole, as one entity. 
+      To do so we take the data we currently have, consider it from a week to week standpoint and group all the stocks into one single value: the index level.
+    </p>
+    <p>The index level will be our main indicator throughout this study and from it we build 3 additional features:</p>
+    <ul>
+      <li>Weekly log return: how much the market moved over the week computed as $r_t = \ln(P_t / P_{t-1})$</li>
+      <li>Trend line: the average price over the last 40 weeks $MA_t = \frac{1}{40} \sum_{k=0}^{39} P_{t-k}$</li>
+      <li>Drawdown: the distance below the previous records  $DD_t = \frac{P_t}{\max_{s \le t} P_s} - 1$</li>
+    </ul>
+
+    <p>Let's explore this new entity together so you can get some intuition about what we just built.</p>
+
+    <p>First you might be wondering why we decided to compute everything weekly, to answer this question, let's see what happens to our market if we consider it year by year.</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/annual_returns.png' | relative_url }}"
+          alt="NASDAQ return for each calendar year from 1981 to 2025">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Don't you see something weird about the plot ? 
+      If we just look at it it looks like the market had a great year in 2020, however (unless you were living under a rock) you would know that we had a rocky time in 2020. 
+      You'll have to take my word for it but the market actually lost a third of its value in March 2020, which is totally invisible here.
+    </p>
+    <p>Let's see the crashes now, using our drawdown value: </p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/drawdown.png' | relative_url }}"
+          alt="NASDAQ drawdown: how far below its previous record the index was, 1980 to 2025">
+      <figcaption>/figcaption>
+    </figure>
+
+    <p>Each valley represents one crash and its depth is the size of the loss from the peak. 
+      The width is how long the market took to recover. With this view of the market we can clearly see the March 2020 crash we talked about earlier.
+    </p>
+    <p>You may think I am being too dramatic establishing all of this and that the market, much like mabny things in life follows a normal distribution. 
+      Allow me to prove you wrong.
+    </p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/return_distribution.png' | relative_url }}"
+          alt="Histogram of weekly NASDAQ log returns compared with a normal distribution">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Clearly you can see that it doesn't, the market follows some more complicated rules... Let's get into it !</p>
+
+    <h4> Following the market's rythm & memory</h4>
+
+    <p>If you remember, I talked about market cycles but this is too generic for us, we're ture ADA scientists after all.</p>
+
+    <p>We have previously used the index level $P_t$ to describe the market at each week but we can further decompose it into: $\ln(P_t) = T_t + S_t$</p>
+
+    <p>We take logarithm of the index level to ensure same percentage moves have the same size at every $t$. </p>
+
+    <p>$T_t$ is the trend, aka long-term direction of the market, whereas $S_t$ is the swing, meaning longer-term fluctuations around the trend,
+      without a fixed duration (e.g. random movements and noise).
+    </p>
+
+    <p>Our first goal is to isolate swings from the trend otherwise we will never be able to see any cycle. 
+      You don't believe me ? Let's look at how the market indicator evolves over time:
+    </p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/index_levels.png' | relative_url }}"
+          alt="NASDAQ index level since 1980, on a linear scale and on a log scale">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Regardless of wether we plot the index as a linear or logarithmic scale we can see that it keeps on growing and nothing looks like what we picture when talking about cycles.</p>
+    <p>Thankfully our good friends Hodrick & Prescott have figured it out for us. 
+      They created a filter that separates a times series into a smooth long-term trend and a cyclical component. 
+      We will keep using the logarithm of the index so that swings of the same percentage keep being comparable across decades. </p>
+    <p>The filter find a trend that balances two objectives:</p>
+    <ul>
+      <li>staying close to the original data</li>
+      <li>remaining smooth</li>
+    </ul>
+
+    <p>Let's see how well the detected trend fits our market index:</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/hp_trend.png' | relative_url }}"
+          alt="Log NASDAQ index with the smooth trend drawn by the HP filter">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Well now you can thank Hodrick & Prescott for their work as our detected trend moves accordingly with the market. </p>
+    <p>Let's now visualize our detected swings, do they look like repeating patterns ?</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/hp_swings.png' | relative_url }}"
+          alt="Distance of the log NASDAQ index from its HP trend: booms above, slumps below">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Well, this looks interesting... But if you have a bit of trouble understanding what you're seeing, let me help you:</p>
+
+    <p>A positive cycle (boom) means the index is above its long-run trend, prices have grown faster than usual, whereas a negative cycle (slump) means it is below. </p>
+
+    <p>But remember that we're not talking about bubbles anymore, so our  swings measure how far the market has strayed from its normal path, not whether it is currently rising or falling.</p>
+
+    <p>So now we have removed the trend from the market and are left with the swings, here is our game plan for swings: </p>
+
+    <p>One, try to spot long cycles by seeing if some swings repeat with a typical length.<br>
+    Two, consider swings one by one to see if we can get additional information<br>
+    And three, look at cycles at a much shorter scale: from week to week.</p>
+    
+    <p>With this we might be able to see if the market truly presents some repetitive behaviour.</p>
+
     
   </section>

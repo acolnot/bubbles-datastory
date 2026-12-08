@@ -11,6 +11,14 @@
 
     <link rel="stylesheet" href="{{ '/assets/css/styles.css?v=' | append: site.github.build_revision | relative_url }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- MathJax to renders LaTeX formulas (write between $...$ to see inline or $$...$$ for own line) -->
+    <script>
+      window.MathJax = { 
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }   // also accept $...$ for inline formulas
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
   </head>
   <body>
 
