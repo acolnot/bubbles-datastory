@@ -78,26 +78,95 @@ layout: bttf
       
     <h3>Building the Bubble Radar™</h3>
 
-      <p>Now let's get to the interesting part, building my Bubble Radar™.</p>
+    <p>Remember Cisco? During the dot-com boom, its market value pulled away from our sales-based benchmark. Surely it should light up on the Bubble Radar... right? Let&#39;s find out!</p>
+    
+    <p>First, we scan historical NASDAQ stocks from 1980 to 2025, including those that later disappeared from the exchange. We use weekly prices adjusted for stock splits, so splitting a share in two won&#39;t fool our radar.</p>
 
-      <p>The radar reads weekly prices and follows each NASDAQ security using its permanent ID so we can resist ticker changes and keep firms that later delisted, we want to minimise survivor bias to have reliable results.</p>
-      
-      <p>We also adjust prices for splits, take the last valid NASDAQ price each week and use the longest stretch with at least 104 consecutive weeks. Nobody will get a spot in the bubble catalogue just for splitting a share in two!</p>
+    <h4>A radar for runaway prices</h4>
 
-      <p>But before we take it for a spin, we need to tune the radar (I promise we will keep the maths and theory brief).</p>
-      
-      <p>A few extraordinary months can get lost in thirty years of prices, so we use the <strong>Generalized Supremum Augmented Dickey–Fuller</strong> test. It slides both ends of a window along the stock’s history and tests for each window whether movements in log price tend to amplify over time. As you might have guessed, we keep the strongest reading.</p>
-      
-      <p>Then we use <strong>Monte Carlo</strong> to distinguish chance from statistically significant events. Indeed, even a random walk can have a spectacular stretch if we get to choose the dates afterwards. 
-        So we simulate 1,200 random walks at each of 11 reference lengths, with Gaussian changes in log price and no drift. We let every simulated history pick its strongest window too. We then estimate how often chance produces a reading at least as high as the stock’s. 
-        A stock passes our first screen if its approximate p-value is 5% or less.</p>
-      
-      <p><strong>Backward Supremum ADF</strong> puts dates on the signal. For a stock that passes, we fix the ending week and scan backwards across possible starting weeks. 
-        The BSADF is the strongest reading for that ending week. We repeat this week by week and shade a run once it spends at least three consecutive weeks above its simulated 95% threshold. 
-        The shading covers the first through the last qualifying week.
-      </p>
+      <p>A few wild months can easily get lost in decades of data. So instead of testing a stock&#39;s entire history at once, we look for explosive behaviour in many overlapping time windows.</p>
+      <p>In each window, we run a right-tailed Augmented Dickey–Fuller (ADF) test on the log price, $y_t=\log(P_t)$:</p>
+      <p>$$
+      \Delta y_t=\alpha+\delta y_{t-1}+\phi\Delta y_{t-1}+\varepsilon_t.
+      $$</p>
+      <p>The interesting bit is $\delta$. Under our null hypothesis, $\delta=0$ (a unit root); a significantly positive $\delta$ is evidence of explosive dynamics. Rather than just looking at how much a price has risen, we test whether its movements tend to amplify over time.</p>
+      <p><strong>GSADF scans the history.</strong> We keep the strongest ADF statistic across all admissible windows. But even random prices can have a wild streak! Using Monte Carlo, we simulate 1,200 Gaussian random walks at each of 11 reference lengths and let them search for their strongest reading too. A stock passes our first screen if its estimated p-value is at most 5%.</p>
+      <p><strong>BSADF puts dates on the signal.</strong> For each ending week, we keep the strongest ADF statistic across possible starting weeks. We then mark an explosive episode when that weekly statistic stays above its simulated 95th-percentile threshold for at least three consecutive weeks.</p>
+      <p>There, our radar is calibrated! With at least two years of continuous weekly data per eligible stock, we tested <strong>16,615 securities</strong> and found <strong>24,332 explosive episodes</strong>. Time to take it for a spin!</p>
 
-      <p>There, we made it through the maths without a single equation! Now we can finally explore the data and you can see the bubbles for yourself!</p>
+    <h4> Back to the dot-com boom</h4>
+
+      <p>Switch between Cisco and Qualcomm. 
+        Both charts start at 100 in 1997 so that we can compare how far prices climbed. 
+        The orange band marks a statistically explosive episode detected using the stock's full history.</p>
+
+      <figure class="plot">
+        <div class="plot-frame" data-src="{{ '/assets/plots/detection/dotcom_radar.html' | relative_url }}"></div>
+      </figure>
+
+
+      <p>Surprise: Cisco climbed steeply, but its strongest signal was not unusual enough to pass our screen (p ≈ 0.45). Qualcomm did (p ≈ 0.0033), with a signal from April 1999 to May 2000. That doesn't mean Cisco was fairly priced or Qualcomm was necessarily in a bubble. It tells us the radar is measuring something more specific than the gap between a company's price and what it is worth.</p>
+      
+    <h4>What is a stock actually worth?</h4>
+
+      <p>Looks like our radar is missing a piece! A price can go up for good reasons: a company may be earning more, or its prospects may have improved. What we really want to know is whether the price $P$ is higher than the company's fundamental value. On a per-share basis, we can write:</p>
+      <p>$$P_t=F_t+B_t,$$</p>
+      <p>where $F_t$ is the fundamental share price and $B_t$ is the bubble component. The tricky part? We can observe $P_t$, but unfortunately nobody left us a column called &quot;fundamental value&quot; in our dataset. So we'll have to estimate it ourselves!</p>
+      <p><strong>Building our estimate of F.</strong> We use the Residual Income Model (RIM), which starts with the company's book equity (the accounting value of shareholders' equity) and adds the present value of future earnings in excess of the return shareholders require:</p>
+      <p>$$\widehat V_t=BV_t+\sum_{h=1}^{10}\frac{(\widehat{ROE}_{t+h}-k_t)\widehat{BV}_{t+h-1}}{(1+k_t)^h}.$$</p>
+      <p>Here, $BV$ is book equity, $ROE$ is return on equity and $k$ is the required return, estimated from the risk-free rate and market risk. The intuition is quite simple: if a company earns more than its investors require, it creates additional value. We estimate future profitability from historical accounts and gradually bring it back to the required return over ten years.</p>
+      <p>Since the model values the whole company's common equity, we convert it to a fundamental price per share on the same split-adjusted scale as our market price: $\widehat F_t=P_t\widehat V_t/MC_t$, where $MC_t$ is the company's observed market capitalisation. No magic number here: we also vary profitability, the required return and the forecast horizon to see how sensitive F is to our assumptions.</p>
+      <p><strong>When does the radar call it a candidate bubble?</strong> We measure the relative gap between the observed price and our central fundamental estimate:</p>
+      <p>$$
+      G_t=\frac{P_t}{\widehat F_t}-1.
+      $$</p>
+      <p>For example, if $P$ is 50% above our estimate of F, the gap is 50%. Whenever F is positive and available and $G_t&gt;0$, we flag overvaluation. Consecutive weeks above F form one candidate episode, and we separately flag those lasting at least three weeks. We also check whether prices stay above even our highest valuation estimate. No price explosion required!</p>
+      <p>We can estimate F for about 57% of the stock-weeks, so missing data are left as unknown. And remember, this time we&#39;re using an economic threshold, not a statistical significance test.</p>
+    
+    <h4>Two ways to find yourself above F</h4>
+      <p>Meet two less familiar names: TCSI and PACK. Both have 52 weeks of estimated overvaluation, but the routes they take to get there are rather different.</p>
+
+      <figure class="plot">
+        <img src="{{ '/assets/plots/detection/fundamental_examples.png' | relative_url }}"
+             alt="Fundamental examples">
+        <figcaption></figcaption>
+      </figure>
+
+      <p>The pale orange area shows estimated overvaluation, the navy band shows the range of fundamental estimates, and the hatching marks the explosive overlap. 
+        TCSI has a brief explosive phase inside its longer stretch above F. PACK is a little different: its episode starts as our estimate of fundamental value falls. 
+        You don't need a soaring price to end up above what a company is estimated to be worth!</p>
+      
+      <p>Across the full catalogue, we find <strong>57,207 candidate bubbles</strong>, but only <strong>9.4%</strong> overlap an explosive signal. 
+      And when we look back at the original explosive episodes, just 38.8% show estimated overvaluation; 46.9% lack enough information for a clear answer.</p>
+    
+      <p>There is a catch: our model can underestimate companies whose future growth is hard to capture, and just 8.8% of candidates remain above even our highest valuation estimate throughout their observed lifetime. 
+      So these are possible bubbles, not 57,207 proven cases. The range in the chart shows how our assumptions change the estimate, not a statistical confidence interval.</p>
+    
+    <h4>Our next stop: a trip through the decades</h4>
+     
+      <p>We now have a catalogue that goes beyond the famous names and covers very different market environments. Let's see how it is spread across time.</p>
+
+      <figure class="plot">
+        <img src="{{ '/assets/plots/detection/bubble_starts_by_decade.png' | relative_url }}"
+              alt="Number of candidate bubbles starting in each decade, 1980s to 2020s. Orange: explosive overlap; navy: no detected overlap; grey: untested segments.">
+        <figcaption></figcaption>
+      </figure>
+
+      <p>Each candidate is counted once, in the decade where its observed overvaluation begins. 
+        Orange marks candidates with an explosive overlap, navy marks those without a detected overlap in tested segments, and grey marks untested segments. 
+        Remember that the numbers depend on how many stocks we could observe and value in each era, and our last decade stops in 2025.</p>
+      
+      <p>Now comes the fun part of our journey: do bubbles from the 1980s, the dot-com years and more recent markets actually behave alike? Let's find out.</p>
+      
+      <p><em>For the curious: <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-15/blob/main/notebooks/bubble-detection/detection_results.ipynb">how we built and tested the radar</a>.</em></p>
+
+
+
+
+
+
+
+
 
   </section>
 
@@ -220,7 +289,7 @@ layout: bttf
     <figure class="plot">
       <img src="{{ '/assets/plots/market/drawdown.png' | relative_url }}"
           alt="NASDAQ drawdown: how far below its previous record the index was, 1980 to 2025">
-      <figcaption>/figcaption>
+      <figcaption></figcaption>
     </figure>
 
     <p>Each valley represents one crash and its depth is the size of the loss from the peak. 
@@ -240,7 +309,7 @@ layout: bttf
 
     <h4> Following the market's rythm & memory</h4>
 
-    <p>If you remember, I talked about market cycles but this is too generic for us, we're ture ADA scientists after all.</p>
+    <p>If you remember, I talked about market cycles but this is too generic for us, we're true ADA scientists after all.</p>
 
     <p>We have previously used the index level $P_t$ to describe the market at each week but we can further decompose it into: $\ln(P_t) = T_t + S_t$</p>
 
