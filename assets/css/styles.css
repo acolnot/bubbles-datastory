@@ -50,6 +50,7 @@ body {
 .plot img { display: block; width: 100%; height: auto; }
 
 /* datasets presentation */
+
 /* carousel: arrows on the sides, cards in one horizontal row that snaps card by card */
 .carousel { display: flex; align-items: center; gap: 10px; }
 .carousel .data-cards { display: block; flex: 1; margin: 0; padding: 4px 4px 8px; }
@@ -66,12 +67,35 @@ body {
 .data-card strong { font-family: 'Orbitron', sans-serif; color: #C05212; }
 .data-card p { margin: 6px 0 0; font-size: .9rem; }
 
-/* scroll transition*/
+/* visual equation */
+.equation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 12px; margin: 24px 0; font-family: 'Orbitron', sans-serif; font-size: 2rem; }
+.eq-box { padding: 10px 18px; border: 2px solid #13184b; border-radius: 8px; text-align: center; min-width: 110px; }
+.eq-box small { display: block; font-family: 'Share Tech Mono', monospace; font-size: .75rem; }
+.eq-f { background: #13184b; color: #fdfbf7; }
+.eq-b { background: #C05212; color: #fdfbf7; }
 
-
-/* deep dive */
+/* collapsing box */
 .deep-dive { border-left: 4px solid #C05212; background: rgba(19,24,75,.04); padding: 10px 16px; margin: 0 0 20px; border-radius: 0 6px 6px 0; }
 .deep-dive summary { cursor: pointer; font-weight: 700; color: #C05212; }
+
+/* note box*/
+.note {
+  border: 2px solid #b3261e; 
+  border-left-width: 6px;
+  background: #fdecea; 
+  color: #b3261e;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 0 0 20px;
+}
+.note::before {
+  content: "Note:";
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800; font-size: .8rem; letter-spacing: 1px;
+  color: #b3261e; margin-bottom: 4px;
+}
 
 /* stats */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 20px 0; text-align: center; }
@@ -95,6 +119,11 @@ body {
 .era-timeline__marker { position: absolute; top: -8px; left: 0; transform: translateX(-50%);
   color: #C05212; transition: left .8s ease-in-out; }
 .era { min-height: 80vh; }
+
+/* highlight tags */
+.tag { padding: 1px 8px; border-radius: 4px; color: #fdfbf7; font-weight: 700; }
+.tag-boom  { background: #13184b; }
+.tag-slump { background: #C05212; }
 
 /* usual html tags */
 h1, h2, h3, h4, h5, h6 {

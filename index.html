@@ -20,7 +20,7 @@ layout: bttf
 
     <figure class="plot">
       <div class="plot-frame" data-src="{{ '/assets/plots/intro/2025_treemap.html' | relative_url }}"></div>
-      <figcaption>The NASDAQ on 31 December 2025. 
+      <figcaption><strong>The NASDAQ on 31 December 2025.</strong> 
         Each block is a company, sized by its market value and coloured by its 2025 return. 
         Companies are grouped by sector using SIC industry codes. 
         The 300 largest firms are shown individually; all smaller ones are merged into one block per sector.</figcaption>
@@ -98,35 +98,71 @@ layout: bttf
 
       <h3>Building the Radar</h3>
 
-      <p>The first question worth is asking is what does the value of a stock actually represent? </p>
+        <p>The first question worth asking is: what does the value of a stock actually represent?</p>
 
-      <p>A price can go up for good reasons: a company may be earning more, or its prospects may have improved. 
-        What we really want to know is whether the price $P$ is higher than the company's fundamental value. 
-        On a per-share basis, we can write:</p>
-        <p>$$P_t=F_t+B_t,$$</p>
-        <p>where $F_t$ is the fundamental share price and $B_t$ is the bubble component. The tricky part? We can observe $P_t$, but unfortunately nobody left us a column called &quot;fundamental value&quot; in our dataset. So we'll have to estimate it ourselves!</p>
-        <p><strong>Building our estimate of F.</strong> We use the Residual Income Model (RIM), which starts with the company's book equity (the accounting value of shareholders' equity) and adds the present value of future earnings in excess of the return shareholders require:</p>
-        <p>$$\widehat V_t=BV_t+\sum_{h=1}^{10}\frac{(\widehat{ROE}_{t+h}-k_t)\widehat{BV}_{t+h-1}}{(1+k_t)^h}.$$</p>
-        <p>Here, $BV$ is book equity, $ROE$ is return on equity and $k$ is the required return, estimated from the risk-free rate and market risk. The intuition is quite simple: if a company earns more than its investors require, it creates additional value. We estimate future profitability from historical accounts and gradually bring it back to the required return over ten years.</p>
-        <p>Since the model values the whole company's common equity, we convert it to a fundamental price per share on the same split-adjusted scale as our market price: $\widehat F_t=P_t\widehat V_t/MC_t$, where $MC_t$ is the company's observed market capitalisation. No magic number here: we also vary profitability, the required return and the forecast horizon to see how sensitive F is to our assumptions.</p>
-        <p><strong>When does the radar call it a candidate bubble?</strong> We measure the relative gap between the observed price and our central fundamental estimate:</p>
-        <p>$$
-        G_t=\frac{P_t}{\widehat F_t}-1.
-        $$</p>
-        <p>For example, if $P$ is 50% above our estimate of F, the gap is 50%. Whenever F is positive and available and $G_t&gt;0$, we flag overvaluation. Consecutive weeks above F form one candidate episode, and we separately flag those lasting at least three weeks. We also check whether prices stay above even our highest valuation estimate. No price explosion required!</p>
-        <p>We can estimate F for about 57% of the stock-weeks, so missing data are left as unknown. And remember, this time we&#39;re using an economic threshold, not a statistical significance test.</p>
+        <p>A price can go up for good reasons: a company may be earning more, or its prospects may have improved.
+          What we really want to know is whether the price is higher than the company's fundamental value.
+          On a per-share basis, we can write:</p>
 
-      <h4>Two ways to find yourself above F</h4>
-        <p>Meet two less familiar names: TCSI and PACK. Both have 52 weeks of estimated overvaluation, but the routes they take to get there are rather different.</p>
+        <div class="equation">
+          <div class="eq-box eq-p">P<small>share price</small></div><span>=</span>
+          <div class="eq-box eq-f">F<small>fundamental value</small></div><span>+</span>
+          <div class="eq-box eq-b">B<small>the bubble</small></div>
+        </div>
 
-        <figure class="plot">
-          <img src="{{ '/assets/plots/detection/fundamental_examples.png' | relative_url }}"
-              alt="Fundamental examples">
-          <figcaption>The pale orange area shows estimated overvaluation, the navy band shows the range of fundamental estimates, and the hatching marks the explosive overlap. 
-            TCSI has a brief explosive phase inside its longer stretch above F. PACK is a little different: its episode starts as our estimate of fundamental value falls. 
-            You don't need a soaring price to end up above what a company is estimated to be worth!
-          </figcaption>
-        </figure>
+        <p>The tricky part? We can observe $P$, but unfortunately nobody left us a column called "fundamental value" in our dataset. So we'll have to estimate it ourselves!</p>
+
+        <div class="data-cards">
+          <div class="data-card"><strong>1 - Estimate F</strong><p>Residual Income Model: book value plus the extra profits a company makes above what investors require.</p></div>
+          <div class="data-card"><strong>2 - Measure the gap</strong><p>$G_t = P_t / \widehat F_t - 1$. A price 50% above F means a gap of 50%.</p></div>
+          <div class="data-card"><strong>3 - Flag episodes</strong><p>Consecutive weeks with $G_t &gt; 0$ form a candidate bubble.</p></div>
+        </div>
+
+        <p>We can estimate F for about <strong>57%</strong> of the stock-weeks, so missing data are left as unknown.
+          And remember this for later but so far  we're using an economic threshold, not a statistical significance test.
+        </p>
+
+        <details class="deep-dive">
+          <summary> ⚠️ If you're brave enough, here is the full math behind how we estimate F and flag bubbles</summary>
+
+          <br>
+
+          <p><strong>Building our estimate of F.</strong> 
+            We use the Residual Income Model (RIM), which starts with the company's book equity (the accounting value of shareholders' equity) 
+            and adds the present value of future earnings in excess of the return shareholders require:
+          </p>
+          
+          <p>$$\widehat V_t=BV_t+\sum_{h=1}^{10}\frac{(\widehat{ROE}_{t+h}-k_t)\widehat{BV}_{t+h-1}}{(1+k_t)^h}.$$</p>
+          
+          <p>Here, $BV$ is book equity, $ROE$ is return on equity 
+            and $k$ is the required return, estimated from the risk-free rate and market risk.
+          </p>
+          <p>The intuition is quite simple: 
+            if a company earns more than its investors require, it creates additional value. <br>
+            We estimate future profitability from historical accounts and gradually bring it back to the required return over ten years.
+          </p>
+          <p>Since the model values the whole company's common equity, 
+            we convert it to a fundamental price per share on the same split-adjusted scale as our market price: 
+          </p>
+          <p>$$\widehat F_t=P_t\widehat V_t/MC_t$$</p>
+          
+          <p>$MC_t$ is the company's observed market capitalisation. <br>
+            No magic number here: we also vary profitability, the required return and the forecast horizon to see how sensitive F is to our assumptions.
+          </p>
+
+          <br>
+
+          <p><strong>When does the radar call it a candidate bubble?</strong> 
+            We measure the relative gap between the observed price and our central fundamental estimate:
+          </p>
+          <p>$$G_t=\frac{P_t}{\widehat F_t}-1.$$</p>
+          <p>For example, if $P$ is 50% above our estimate of F, the gap is 50%. 
+            Whenever F is positive and available and $G_t \gt 0$, we flag overvaluation. 
+            Consecutive weeks above F form one candidate episode, and we separately flag those lasting at least three weeks. 
+            We also check whether prices stay above even our highest valuation estimate.
+
+          </p>
+        </details>
 
   </section>
 
@@ -194,96 +230,147 @@ layout: bttf
           Welcome home!
         </p> 
       </section>
+  </section>
 
-    <div class="todo">
-      explain/write link between bubbles and epxlosive episodes, motivate the tuning of our radar. 
-    </div>
+  <hr>
 
-    <br>
-  
-    <p>However accurately estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. 
-      Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.
+  <!-- Section 4: Comparison -->
+  <section id="comparison"  class="chapter">
+
+    <h2>Let's compare bubbles</h2>
+
+    <p>Let's not forget why we started this journey in the first place, 
+      we want to understand how bubbles behave and if they are similar across decades.
     </p>
 
-    <p>So maybe our definition of a bubble is too simple and the detector must ask a sharper, testable question: 
-      <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong>
-    </p>  
+    <p>First let's look at how a bubble forms.</p>
+
+    <h3>How does a bubble happen?</h3>
+
+      <p> What better way to understand it than to look at some examples?</p>
+    
+      <p>Meet two less familiar names: TCSI and PACK. Both have 52 weeks of estimated overvaluation, but the routes they take to get there are rather different.</p>
+
+      <figure class="plot">
+        <img src="{{ '/assets/plots/detection/fundamental_examples.png' | relative_url }}"
+            alt="Fundamental examples">
+        <figcaption><strong>Price jumps vs value drops: two ways to be overvalued.</strong><br>
+          Orange line: market price. Navy line: our estimate of fundamental value $F$, with its sensitivity range in grey.
+          The pale orange area marks one 52-week episode of estimated overvaluation (price above F),
+          the hatching marks weeks where the explosive radar also fired.
+        </figcaption>
+      </figure>
+
+      <p>With this plot we realize that a stock can end up above its fundamental value $F$ in two very different ways:</p>
+
+      <div class="data-cards">
+        <div class="data-card">
+          <strong>TCSI - the price jumps</strong>
+          <p>In October 1998 its price nearly doubles while F stays flat. The jump is fast enough for the explosive radar too (hatching),
+            and the price then stays above F for about a year after the explosion has faded.</p>
+        </div>
+        <div class="data-card">
+          <strong>PACK - the value drops</strong>
+          <p>Its price never soars, it actually drifts down. Instead, our estimate of F falls sharply in October 1995 (a weaker annual report),
+            leaving the price above it. No explosion, so no hatching.</p>
+        </div>
+      </div>
+
+      <p>You don't need a soaring price to end up above what a company is estimated to be worth!</p>
+    
   </section>
+    
+  
+  <hr>
 
   <!-- Section 4: Episodes -->
   <section id="episodes"  class="chapter">
 
-  <h2>Tuning the Bubble Radar™ </h2>
+    <h2>Tuning the Radar</h2>
 
-    <p> Time to get into the nitty-gritty of our bubble detector.</p>
+      <p>However accurately estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. 
+        Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.
+      </p>
+
+      <p>So maybe our definition of a bubble is too mathenatical and the detector must ask a sharper, testable question: 
+        <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong>
+      </p>  
+
+      <p> Time to get into the nitty-gritty of our bubble detector.</p>
+      
     
-   
-    <p>Now here's how our radar will proceed:</p>
+      <p>Now here's how our radar will proceed:</p>
 
-    <div class="data-cards">
-      <div class="data-card"><strong>1 · Scan</strong><p>Test many overlapping windows for explosive behavior, not the whole history at once.</p></div>
-       <div class="data-card"><strong>2 · Test</strong><p>In each window, test whether price moves amplify over time instead of just wandering.</p></div>
-      <div class="data-card"><strong>3 · Compare</strong><p>GSADF: is the strongest signal detected stronger than what random walks produce? (p ≤ 5%)</p></div>
-      <div class="data-card"><strong>4 · Date</strong><p>BSADF: mark weeks above the 95% threshold, at least 3 weeks in a row.</p></div>
-    </div>
+      <div class="data-cards">
+        <div class="data-card"><strong>1 · Scan</strong><p>Test many overlapping windows for explosive behavior, not the whole history at once.</p></div>
+        <div class="data-card"><strong>2 · Test</strong><p>In each window, test whether price moves amplify over time instead of just wandering.</p></div>
+        <div class="data-card"><strong>3 · Compare</strong><p>GSADF: is the strongest signal detected stronger than what random walks produce? (p ≤ 5%)</p></div>
+        <div class="data-card"><strong>4 · Date</strong><p>BSADF: mark weeks above the 95% threshold, at least 3 weeks in a row.</p></div>
+      </div>
 
-    <details class="deep-dive">
-      <summary>⚠️ If you're brave enough, here is the full math behind the radar</summary>
-      <br>
-      <p><strong>ADF </strong> in each window, we run a right-tailed Augmented Dickey–Fuller (ADF) test on the log price, $y_t=\log(P_t)$:</p>
-          <p>$$\Delta y_t=\alpha+\delta y_{t-1}+\phi\Delta y_{t-1}+\varepsilon_t.$$</p>
-          <p>The interesting bit is $\delta$. Under our null hypothesis, $\delta=0$ (a unit root); 
-              a significantly positive $\delta$ is evidence of explosive dynamics. 
-              Rather than just looking at how much a price has risen, we test whether its movements tend to amplify over time.
-          </p>
-      <p><strong>GSADF</strong> We keep the strongest ADF statistic across all admissible windows. But even random prices can have a wild streak! 
-        Using Monte Carlo, we simulate 1,200 Gaussian random walks at each of 11 reference lengths and let them search for their strongest reading too. 
-        A stock passes our first screen if its estimated p-value is at most 5%.</p>
-      <p><strong>BSADF</strong> For each ending week, we keep the strongest ADF statistic across possible starting weeks. 
-        We then mark an explosive episode when that weekly statistic stays above its simulated 95th-percentile threshold for at least three consecutive weeks.</p>
-    </details>
+      <details class="deep-dive">
+        <summary>⚠️ If you're brave enough, here is the full math behind the radar</summary>
+        <br>
+        <p><strong>ADF </strong> in each window, we run a right-tailed Augmented Dickey–Fuller (ADF) test on the log price, $y_t=\log(P_t)$:</p>
+            <p>$$\Delta y_t=\alpha+\delta y_{t-1}+\phi\Delta y_{t-1}+\varepsilon_t.$$</p>
+            <p>The interesting bit is $\delta$. Under our null hypothesis, $\delta=0$ (a unit root); 
+                a significantly positive $\delta$ is evidence of explosive dynamics. 
+                Rather than just looking at how much a price has risen, we test whether its movements tend to amplify over time.
+            </p>
+        <p><strong>GSADF</strong> We keep the strongest ADF statistic across all admissible windows. But even random prices can have a wild streak! 
+          Using Monte Carlo, we simulate 1,200 Gaussian random walks at each of 11 reference lengths and let them search for their strongest reading too. 
+          A stock passes our first screen if its estimated p-value is at most 5%.</p>
+        <p><strong>BSADF</strong> For each ending week, we keep the strongest ADF statistic across possible starting weeks. 
+          We then mark an explosive episode when that weekly statistic stays above its simulated 95th-percentile threshold for at least three consecutive weeks.</p>
+      </details>
 
-    <p>There, our radar is calibrated! Let's take if for a spin and see if we find some different results !</p>
-
-    <figure class="plot">
-      <img src="{{ '/assets/plots/detection/bubble_starts_by_decade.png' | relative_url }}"
-            alt="Number of candidate bubbles starting in each decade, 1980s to 2020s. Orange: explosive overlap; navy: no detected overlap; grey: untested segments.">
-      <figcaption>Each candidate is counted once, in the decade where its observed overvaluation begins. 
-        Orange marks candidates with an explosive overlap, navy marks those without a detected overlap in tested segments, and grey marks untested segments. 
-        Remember that the numbers depend on how many stocks we could observe and value in each era, and our last decade stops in 2025.
-      </figcaption>
-    </figure>
-    
-    <p><em>For the curious: <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-15/blob/main/notebooks/bubble-detection/detection_results.ipynb">how we built and tested the radar</a>.</em></p>
-
-    <div class="stats">
-      <div><span>16,615</span>stocks tested</div>
-      <div><span>24,332</span>explosive episodes</div>
-      <div><span>57,207</span>candidate bubbles</div>
-    </div>
-    
-    <p>Across the full catalogue, we find <strong>57,207 candidate bubbles</strong>, but only <strong>9.4%</strong> overlap an explosive signal. 
-    And when we look back at the original explosive episodes, just 38.8% show estimated overvaluation; 46.9% lack enough information for a clear answer.</p>
-  
-    <p>There is a catch: our model can underestimate companies whose future growth is hard to capture, and just 8.8% of candidates remain above even our highest valuation estimate throughout their observed lifetime. 
-    So these are possible bubbles, not 57,207 proven cases. The range in the chart shows how our assumptions change the estimate, not a statistical confidence interval.</p>
-  
-    <h3>Back to the dot-com boom </h3>
-
-      <p>Remember Cisco? During the dot-com boom, its market value pulled away from our sales-based benchmark. Surely it should light up on the Bubble Radar... right? Let's find out!</p>
-
-      <p>Switch between Cisco and Qualcomm. 
-        Both charts start at 100 in 1997 so that we can compare how far prices climbed. 
-        The orange band marks a statistically explosive episode detected using the stock's full history.</p>
+      <p>There, our radar is calibrated! Let's take if for a spin and see if we find some different results !</p>
 
       <figure class="plot">
-        <div class="plot-frame" data-src="{{ '/assets/plots/detection/dotcom_radar.html' | relative_url }}"></div>
+        <img src="{{ '/assets/plots/detection/bubble_starts_by_decade.png' | relative_url }}"
+              alt="Number of candidate bubbles starting in each decade, 1980s to 2020s. Orange: explosive overlap; navy: no detected overlap; grey: untested segments.">
+        <figcaption>Each candidate is counted once, in the decade where its observed overvaluation begins. 
+          Orange marks candidates with an explosive overlap, navy marks those without a detected overlap in tested segments, and grey marks untested segments. 
+          Remember that the numbers depend on how many stocks we could observe and value in each era, and our last decade stops in 2025.
+        </figcaption>
       </figure>
+      
+      <p><em>For the curious: <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-15/blob/main/notebooks/bubble-detection/detection_results.ipynb">how we built and tested the radar</a>.</em></p>
 
-      <p>Surprise: Cisco climbed steeply, but its strongest signal was not unusual enough to pass our screen (p ≈ 0.45). 
-        Qualcomm did (p ≈ 0.0033), with a signal from April 1999 to May 2000. 
-        That doesn't mean Cisco was fairly priced or Qualcomm was necessarily in a bubble. 
-        It tells us the radar is measuring something more specific than the gap between a company's price and what it is worth.</p>
+      <div class="stats">
+        <div><span>16,615</span>stocks tested</div>
+        <div><span>24,332</span>explosive episodes</div>
+        <div><span>57,207</span>candidate bubbles</div>
+      </div>
+      
+      <p>Across the full catalogue, we find <strong>57,207 candidate bubbles</strong>, but only <strong>9.4%</strong> overlap an explosive signal. 
+      And when we look back at the original explosive episodes, just 38.8% show estimated overvaluation; 46.9% lack enough information for a clear answer.</p>
+    
+      <p>There is a catch: our model can underestimate companies whose future growth is hard to capture, and just 8.8% of candidates remain above even our highest valuation estimate throughout their observed lifetime. 
+      So these are possible bubbles, not 57,207 proven cases. The range in the chart shows how our assumptions change the estimate, not a statistical confidence interval.</p>
+    
+      <h3>Back to the dot-com boom </h3>
+
+        <p>Remember Cisco? During the dot-com boom, its market value pulled away from our sales-based benchmark. Surely it should light up on the Bubble Radar... right? Let's find out!</p>
+
+        <p>Switch between Cisco and Qualcomm. 
+          Both charts start at 100 in 1997 so that we can compare how far prices climbed. 
+          The orange band marks a statistically explosive episode detected using the stock's full history.</p>
+
+        <figure class="plot">
+          <div class="plot-frame" data-src="{{ '/assets/plots/detection/dotcom_radar.html' | relative_url }}"></div>
+          <figcaption><strong>Cisco vs Qualcomm, 1997–2001: through the Bubble Radar.</strong></figcaption>
+        </figure>
+
+        <p>Surprise: Cisco climbed steeply, but its strongest signal was not unusual enough to pass our screen (p ≈ 0.45). 
+          Qualcomm did (p ≈ 0.0033), with a signal from April 1999 to May 2000. 
+          That doesn't mean Cisco was fairly priced or Qualcomm was necessarily in a bubble. 
+          It tells us the radar is measuring something more specific than the gap between a company's price and what it is worth.
+        </p>
+
+        <p>Our two radars therefore see different things: the explosive test only catches prices that accelerate, 
+          while the fundamental gap also catches businesses whose value falls away under the price.
+        </p>
   </section>
 
   <hr>
@@ -306,6 +393,33 @@ layout: bttf
     <p>Instead of looking at daily stock entries per ticker we want to look at the NASDAQ as a whole, as one entity. 
       To do so we take the data we currently have, consider it from a week to week standpoint and group all the stocks into one single value: the index level.
     </p>
+
+    <p>Think of the index level $P_t$ as the value of a portfolio that owns every NASDAQ stock in proportion to its size, starting at 100.
+        Big companies move it more than small ones.
+    </p>
+
+    <details class="deep-dive">
+      <summary>⚠️ Open this at your own risk</summary>
+
+      <p>Each trading day $d$, the market return is the average of all stock returns, 
+        weighted by each stock's market cap on the previous day:
+      </p>
+      <p>$$r^{mkt}_d = \frac{\sum_i MC_{i,d-1}\, r_{i,d}}{\sum_i MC_{i,d-1}}$$</p>
+      <p>where $r_{i,d}$ is the price return of stock $i$ (without dividends) and $MC_{i,d-1}$ its market capitalisation the day before.</p>
+      <p>We then compound these daily returns from a starting value of 100, and keep the last trading day of each week:</p>
+      <p>$$P_t = 100 \prod_{d \le t} \left(1 + r^{mkt}_d\right)$$</p>
+      <p>Stock-days with a missing return or no positive previous market cap are left out.</p>
+    </details>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/market_vs_stocks.png' | relative_url }}"
+          alt="NASDAQ return for each calendar year from 1981 to 2025">
+      <figcaption> <strong>300 stocks, one market.</strong>
+        Each navy line is a randomly chosen NASDAQ stock, starting at 100 in its first week of trading (split-adjusted weekly prices);
+        the orange line is the NASDAQ index, starting at 100 in 1980
+      </figcaption>
+    </figure>
+
     <p>The index level will be our main indicator throughout this study and from it we build 3 additional features:</p>
     <ul>
       <li>Weekly log return: how much the market moved over the week computed as $r_t = \ln(P_t / P_{t-1})$</li>
@@ -313,9 +427,15 @@ layout: bttf
       <li>Drawdown: the distance below the previous records  $DD_t = \frac{P_t}{\max_{s \le t} P_s} - 1$</li>
     </ul>
 
+    <div class="note">
+      We always take the logarithm of the index level, this is to ensure same percentage moves have the same size at every week $t$.
+    </div>
+
     <p>Let's explore this new entity together so you can get some intuition about what we just built.</p>
 
-    <p>First you might be wondering why we decided to compute everything weekly, to answer this question, let's see what happens to our market if we consider it year by year.</p>
+    <p>First you might be wondering why we decided to compute everything weekly, 
+      to answer this question let's see what happens to our market if we consider it year by year:
+    </p>
 
     <figure class="plot">
       <img src="{{ '/assets/plots/market/annual_returns.png' | relative_url }}"
@@ -323,23 +443,27 @@ layout: bttf
       <figcaption></figcaption>
     </figure>
 
-    <p>Don't you see something weird about the plot ? 
-      If we just look at it it looks like the market had a great year in 2020, however (unless you were living under a rock) you would know that we had a rocky time in 2020. 
-      You'll have to take my word for it but the market actually lost a third of its value in March 2020, which is totally invisible here.
+    <p>Don't you see something weird about the plot ? <br>
+      If we just look at it, it seems like the market had a great year in 2020, 
+      however (unless you were living under a rock) you would know that we had a rocky time in 2020. 
+      You'll have to take my word for it but the market actually lost a third of its value in March 2020, 
+      which is totally invisible here.
     </p>
     <p>Let's see the crashes now, using our drawdown value: </p>
 
     <figure class="plot">
       <img src="{{ '/assets/plots/market/drawdown.png' | relative_url }}"
           alt="NASDAQ drawdown: how far below its previous record the index was, 1980 to 2025">
-      <figcaption></figcaption>
+      <figcaption><strong>NASDAQ drawdown, 1980–2025.</strong>
+        Each valley is a crash: its depth is the loss from the previous peak, its width the time to recover.
+        </figcaption>
     </figure>
 
-    <p>Each valley represents one crash and its depth is the size of the loss from the peak. 
-      The width is how long the market took to recover. With this view of the market we can clearly see the March 2020 crash we talked about earlier.
-    </p>
-    <p>You may think I am being too dramatic establishing all of this and that the market, much like mabny things in life follows a normal distribution. 
-      Allow me to prove you wrong.
+    <p> With this view of the market we can clearly see the March 2020 crash we talked about earlier.</p>
+
+    <p>Now you may think I am being too dramatic mathematically defining all of this, 
+      and that the market, much like many things in life follows a normal distribution. 
+      Allow me to prove you wrong...
     </p>
 
     <figure class="plot">
@@ -355,8 +479,6 @@ layout: bttf
     <p>If you remember, I talked about market cycles but this is too generic for us, we're true ADA scientists after all.</p>
 
     <p>We have previously used the index level $P_t$ to describe the market at each week but we can further decompose it into: $\ln(P_t) = T_t + S_t$</p>
-
-    <p>We take logarithm of the index level to ensure same percentage moves have the same size at every $t$. </p>
 
     <p>$T_t$ is the trend, aka long-term direction of the market, whereas $S_t$ is the swing, meaning longer-term fluctuations around the trend,
       without a fixed duration (e.g. random movements and noise).
@@ -400,17 +522,29 @@ layout: bttf
     </figure>
 
     <p>Well, this looks interesting... But if you have a bit of trouble understanding what you're seeing, let me help you:</p>
+    <p>A positive swing, a <span class="tag tag-boom">boom</span>, means the index is above its long-run trend: 
+      prices have grown faster than usual.
+      A negative swing, a <span class="tag tag-slump">slump</span>, means it is below.
+    </p>
 
-    <p>A positive cycle (boom) means the index is above its long-run trend, prices have grown faster than usual, whereas a negative cycle (slump) means it is below. </p>
+    <p>But remember that we're not talking about bubbles anymore, 
+      so our  swings measure how far the market has strayed from its normal path, not whether it is currently rising or falling.
+    </p>
 
-    <p>But remember that we're not talking about bubbles anymore, so our  swings measure how far the market has strayed from its normal path, not whether it is currently rising or falling.</p>
+    <div class="note">
+      We're not talking about bubbles anymore! A swing measures how far the market has strayed from its normal path,
+      not whether it is currently rising or falling.
+    </div>
 
-    <p>So now we have removed the trend from the market and are left with the swings, here is our game plan for swings: </p>
 
-    <p>One, try to spot long cycles by seeing if some swings repeat with a typical length.<br>
-    Two, consider swings one by one to see if we can get additional information<br>
-    And three, look at cycles at a much shorter scale: from week to week.</p>
-    
+
+    <p>So now we have removed the trend from the market and are left with the swings, here is our game plan for swings:</p>
+    <div class="data-cards">
+      <div class="data-card"><strong>1 - Long cycles</strong><p>Do some swings repeat with a typical length?</p></div>
+      <div class="data-card"><strong>2 - Swing by swing</strong><p>Look at each swing on its own to see what extra information it gives.</p></div>
+      <div class="data-card"><strong>3 - Week to week</strong><p>Zoom in on much shorter cycles, from one week to the next.</p></div>
+    </div>
+
     <p>With this we might be able to see if the market truly presents some repetitive behaviour.</p>
 
     
