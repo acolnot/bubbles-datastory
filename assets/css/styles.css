@@ -50,11 +50,32 @@ body {
 .plot img { display: block; width: 100%; height: auto; }
 
 /* datasets presentation */
+/* carousel: arrows on the sides, cards in one horizontal row that snaps card by card */
+.carousel { display: flex; align-items: center; gap: 10px; }
+.carousel .data-cards { display: block; flex: 1; margin: 0; padding: 4px 4px 8px; }
+.carousel .data-card { display: none; }                    /* all cards hidden... */
+.carousel .data-card.active { display: block;              /* ...except the active one */
+  animation: card-in .4s ease; }
+@keyframes card-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+.carousel__btn { background: #13184b; color: #fdfbf7; border: 0; border-radius: 50%;
+  width: 36px; height: 36px; cursor: pointer; flex-shrink: 0; }
+.carousel__btn:hover { background: #C05212; }
+
 .data-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0; }
 .data-card  { padding: 14px; border: 2px solid #13184b; border-radius: 8px; background: #fff; box-shadow: 3px 3px 0 #C05212; }
 .data-card strong { font-family: 'Orbitron', sans-serif; color: #C05212; }
 .data-card p { margin: 6px 0 0; font-size: .9rem; }
 
+/* scroll transition*/
+
+
+/* deep dive */
+.deep-dive { border-left: 4px solid #C05212; background: rgba(19,24,75,.04); padding: 10px 16px; margin: 0 0 20px; border-radius: 0 6px 6px 0; }
+.deep-dive summary { cursor: pointer; font-weight: 700; color: #C05212; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 20px 0; text-align: center; }
+.stats span { display: block; font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: #C05212; }
 
 /* decades timeline */
 .era-timeline {
