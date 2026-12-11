@@ -547,6 +547,173 @@ layout: bttf
 
     <p>With this we might be able to see if the market truly presents some repetitive behaviour.</p>
 
+    <!--2nd part of market study-->
+    <h4>The market is moody</h4>
+
+    <p>So far we've looked at the market over years and decades, but traders don't live their lives decade by decade. They wake up every Monday wondering one thing: is the market in a good mood or a bad one? So let's zoom in and study the moods of the market.</p>
+    <p>We'll give the market three possible moods:</p>
+    <div class="data-cards">
+      <div class="data-card"><strong>Bullish</strong><p>The market is rising.</p></div>
+      <div class="data-card"><strong>Neutral</strong><p>Somewhere in between: the market can't make up its mind.</p></div>
+      <div class="data-card"><strong>Bearish</strong><p>The market is falling.</p></div>
+    </div>
+    <p>Now you might ask: how do we decide which mood the market is in? Remember our trend line (the average price over the last 40 weeks)? That's our referee. If the index level $P$ is above it, today's price is higher than its recent average, so the market has been climbing and we call the week bullish! And if $P$ is below the trend line? You guessed it, the market has been sliding down and the week is bearish.</p>
+    <p>But we don't want to react to every tiny move though. If $P$ is within 2% of the trend line, we call the week neutral, so that small (and probably meaningless) moves don't count as a real change of mood.</p>
+
+    <p>Enough theory, let's see what the NASDAQ's mood looked like over the last 45 years:</p>
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/rule_states.png' | relative_url }}"
+          alt="NASDAQ index level with trend line and market states">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>See those long navy stretches during the big rallies? Those are the bullish moments: the market was riding high. And the orange blocks sitting right on top of the crashes? That's the bearish state: the market was in a very bad mood.</p>
+    <p>Quick terminology break before we go further: we'll call a run of consecutive weeks in the same mood a spell.</p>
+
+    <h4>Following the moods of the market</h4>
+    <p>Now that every week has a label, let's play a little game: if we know the market';s mood this week, can we guess its mood next week?</p>
+    <p>To make the game simple, we'll make one bold assumption: to guess next week's mood, this week's mood is all we need. What happened last month, or during the 2000 crash, does not matter anymore. In other words, the market has a very short memory: it only remembers the current week. Mathematicians call this kind of goldfish a Markov chain.</p>
+    <p>Under this assumption, everything there is to know about the market fits into one picture: how likely it is to move from one mood to another.</p>
+    
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/transition_diagram.png' | relative_url }}"
+          alt="Transition diagram of the NASDAQ's moods, 1980–2025">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Look closely and you'll notice something: the market is stubborn! Each mood "sticks". A Bullish week is followed by another Bullish week 95.4% of the time, and a Bearish week stays Bearish 89.5% of the time. Once the market picks a mood, it keeps it for a while.</p>
+    <p>And when it finally does change its mind, it almost never jumps straight from one extreme to the other: going directly from Bullish to Bearish happens only 0.6% of the time. Instead, the market usually takes a short break in Neutral first, and that break really is short: on average a Neutral spell lasts barely 2 and a half weeks before the market picks a side again.</p>
+
+    <p>Remember our bold assumption? We said the market is a bit of a goldfish: to guess next week's mood, all it needs to know is this week's mood. Well, as true ADA scientists, we're not going to just take that for granted. Let's put the goldfish to the test!</p>
+    <p>If the market really has no memory beyond the current week, then every single week a Bullish spell has the same 95.4% chance of carrying on, whether it started last week or a whole year ago. A bull run doesn't get "tired", and a crash doesn't get "stuck". This gives us a very precise prediction for how long spells should last: the share of spells lasting at least $x$ weeks should be $p^{x-1}$, where $p$ is the probability of staying in the same mood.</p>
+
+    <p>So let's compare that prediction with what really happened. Before you look, a quick reading guide:</p>
+    <ul>
+      <li>each curve tells you what share of spells lasted at least $x$ weeks, so it always starts at 100% and goes down</li>
+      <li>the y-axis is logarithmic, which means a memoryless market draws a straight dashed line</li>
+      <li>if the real curve sits above the line, spells last longer than our goldfish would expect and below it, they end sooner.</li>
+    </ul>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/spell_survival.png' | relative_url }}"
+          alt="Survival curves of the NASDAQ's moods, 1980–2025">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Well, our goldfish doesn't look so convincing anymore... The real curves are not straight at all: they drop quickly at first, then flatten out. This tells us there are actually two very different kinds of spells.</p>
+    <p>First the short ones. Right at the start the real curves fall below the dashed line: almost half of all Bullish spells are over within about 4 weeks, which is more than the Markov chain predicts. These are false starts, with the market hesitating around its trend line before making up its mind.</p>
+    <p>Then there are the long ones. Once a spell survives its first few weeks, it lasts much longer than predicted, and the real curves climb above the dashed line. This is especially clear for Bearish spells. After 40 weeks, our memoryless market says only about 1% of bear markets should still be going, but in reality about 5% are. And at 62 weeks, the gap becomes more than tenfold: the Markov chain calls a bear market that long almost impossible (about 0.1%), yet one of our 58 bear markets did exactly that.</p>
+    <p>So the longer the market has been in a mood, the less likely it is to snap out of it. The market is not a goldfish after all: it remembers more than just last week. And that's not only a fun fact: a model that assumes no memory would badly underestimate how long a crisis can drag on!</p>
+    <p>A word of caution though: the far right of each curve rests on very few spells (each little step down is a single spell). So take the exact numbers in the tail with a pinch of salt: we'll check later whether this pattern could simply be luck.</p>
+    <p>But this leaves us with a puzzle: why would the market have short, nervous spells on one side and long and stubborn ones on the other? Maybe the market isn't always the same market. Maybe it secretly switches between different regimes, each with its own behaviour...</p>
+
+    <h4>A switching model</h4>
+    <p>Until now, we were the ones who decided what the moods of the market were: we drew a trend line, chose a 2% margin and labelled every week. But what if our rule is missing something? Time to hand the pen over to the data and let the market tell us its moods by itself!</p>
+    <p>Here's the idea. Imagine the market secretly switches between a few hidden regimes, a bit like a weather system. In each regime, weekly returns behave differently: some regimes are calm with small, steady moves, others are wild with huge swings. We can't see these regimes directly, we only see the returns they produce. But just like you can guess it's stormy outside by looking at the waves, a Markov switching model can guess which regime the market was in each week just by looking at how it moved.</p>
+    <p>And yes, you read that right: Markov. The regimes themselves follow a Markov chain, just like our moods did. Except that this time, the chain is hidden behind the returns and the model is the one who has to discover it.</p>
+    <p>We tried with 2 and 3 regimes. In the end, 3 described the market best. Sorting them from the calmest to the most agitated, we called them Calm, Stressed and Crisis. Let's see what the model found:</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/regimes.png' | relative_url }}"
+          alt="NASDAQ index level with trend line and Markov switching regimes">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Pretty impressive, right? Without ever being told what a crash is, the model found all the big storms of the last 45 years by itself: the 1987 crash, the 1998 LTCM crisis, the dot-com burst, the 2008 financial crisis and the COVID crash of 2020. The bottom panel shows how sure the model is about each regime, week by week, and most of the time it's very confident.</p>
+    <p>So what makes each regime special?</p>
+    <div class="data-cards">
+      <div class="data-card"><strong>Calm : ~62%</strong><p>The market climbs steadily, about +0.46% per week, with small moves.</p></div>
+      <div class="data-card"><strong>Stressed : ~32%</strong><p>Swings twice as large, and the market goes basically nowhere.</p></div>
+      <div class="data-card"><strong>Crisis : ~6%</strong><p>Swings four times larger than in Calm, and the market loses about 1% per week.</p></div>
+    </div>
+    <p>Notice something familiar? Just like our moods, the regimes are stubborn: once the market is in Crisis, it stays there 95.5% of the time the next week. And it practically never goes directly from Calm to Crisis: it passes through Stressed first. The storm is always announced by some wind!</p>
+    <p>One detail is even more surprising: the Crisis regime starts in January 2000, before the dot-com peak in March. Prices were still going up but they were swinging so wildly that the model already recognised a crisis. The bubble was still inflating, but the market was already shaking. And this crisis didn't let go: it lasted 94 weeks, almost two years!</p>
+    <p>Before you rush to build a trading strategy out of this, one warning: the model labels each week with hindsight, using the whole history, including what happened after that week. It describes the past very well but it couldn't have told you in real time that you were entering a crisis.</p>
+
+    <h4>Decades</h4>
+    <p>We now have two ways of reading the market's moods: our own rule (Bullish, Neutral, Bearish) and the regimes the model found by itself (Calm, Stressed, Crisis). This brings us back to the big question of our journey: has the market always behaved the same way or has it changed over the decades?</p>
+    <p>Let's hop back in the DeLorean and visit each decade one by one. We don't change anything about our methods here: we simply take the labels we already have and count how much time the NASDAQ spent in each mood, decade by decade.</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/decade_shares.png' | relative_url }}"
+          alt="NASDAQ index level with trend line and Markov switching regimes">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Each decade clearly has its own personality!</p>
+    <p>The 2000s are the black sheep. It's the only decade where the market spent less than half of its weeks Bullish (45%), and almost a quarter of its weeks in the Crisis regime (23%). No surprise there: this is the decade of the dot-com burst and the 2008 financial crisis. Even the good times were short: Bullish spells lasted only about 12 weeks on average, against 23 to 32 weeks in every other decade.</p>
+    <p>The 2010s are the opposite: the calmest decade of all. Not a single week in Crisis, three quarters of the weeks Bullish, and when the market did turn Bearish, it snapped out of it in about 4 weeks on average. Calm periods lasted more than a year on average (56 weeks)!</p>
+    <p>The 2020s only cover 6 years so far so we should stay careful. Looking only at our rule, they look as good as the 1990s and 2010s: about three quarters of the weeks are Bullish. But the hidden regimes tell a different story: 57% of their weeks are Stressed, the highest share of any decade. Calm periods last only about 14 weeks before the market gets nervous again. In other words, the market of the 2020s has been going up, but nervously, with big swings along the way.</p>
+    <p>So, has the market changed? Yes and no. The rules of the game stay the same in every decade: moods are stubborn and the market rarely jumps straight from one extreme to the other. What changes is the mix: how much time the market spends in each mood and how nervous it is while it rises. Some decades are smooth rides while others are rollercoasters.</p>
+
+    <h4>Statistical Validation</h4>
+    <p>We've learned a lot about how the market behaves as a whole: it has moods, they're stubborn, it switches between calm and stormy regimes and every decade has its own personality. But before we celebrate, we have to be honest with ourselves.</p>
+    <p>Every tool we used finds something, even in pure noise. The HP filter always produces swings, the periodogram always has a highest peak and our 40-week rule always produces spells. So the real question is: would a market with no structure at all give us the same results? If it does, then we haven't learned anything about the NASDAQ, only about our tools.</p>
+    <p>To find out, we're going to build some fake markets. We take the real weekly returns and shuffle them into a random order. A fake market has exactly the same ingredients as the real one (same average return, same size of moves), but any pattern in it is pure chance. We do it two ways:</p>
+    <ul>
+    <li>Single weeks reshuffled: every week is picked at random, so all the memory is destroyed.</li>
+    <li>Blocks of 13 weeks reshuffled: we shuffle whole quarters, so the short-term memory of the market is kept and only the long-term order is lost.</li>
+    </ul>
+    <p>Here's what a few of these fake markets look like next to the real one:</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/bootstrap_paths.png' | relative_url }}"
+          alt="Five fake NASDAQ index levels, each built by reshuffling the real weekly returns, compared with the real index level">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Spooky, isn't it? The fake markets look perfectly realistic: long rallies, sudden crashes, slow recoveries... Some even have their own "dot-com bubble";, just at a random date. And that's exactly why we need these tests: if random markets can produce booms and busts that look like cycles, we have to check that ours are more than that.</p>
+    <p>The recipe is always the same: we compute the same number on the real market and on each of our 500 fake markets and count how often chance does at least as well as reality. That share is the p-value. If it is small (below 5%), the real market is doing something random markets rarely do. If it's large, our "discovery" could just be luck.</p>
+    <p>Let's start with the cycles. Earlier, the periodogram told us the swings have a dominant cycle of about 6.6 years. Is it real?</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/null_distribution_cycles.png' | relative_url }}"
+          alt="Distribution of the dominant cycle length in 500 fake markets, compared with the real market">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>Ouch. The real market sits right in the middle of the fake ones: more than a third of the random markets have a cycle at least as strong as the real one (p = 0.36 with single weeks, p = 0.43 with blocks). That's very far from significant.</p>
+    <p>So, sorry to disappoint: the NASDAQ does not follow a regular 6.6-year cycle. The peak we saw is simply what our tools produce on any market, even a random one. The swings themselves are very real (2000, 2008 and 2022 did happen!), but they don't come back at a regular rhythm. Crashes happen, just not on a schedule.</p>
+
+    <p>Next, our stubborn bull markets. Earlier, Bullish spells lasted about 21 weeks on average. We apply the exact same rule (40-week trend line, 2% margin) to every fake market and compare:</p>
+    
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/null_distribution_bull.png' | relative_url }}"
+          alt="Distribution of the average length of Bullish spells in 500 fake markets, compared with the real market">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>This one is more interesting! Against fully shuffled markets, real bull markets really are too long: random markets have Bullish spells of about 15 weeks, against 21 in reality, and only about 2% of them do as well (p = 0.022). Real markets have fewer false alarms.</p>
+    <p>But look at the second panel. When we keep the short-term memory of the market (blocks of 13 weeks), the fake bull markets get longer too and the difference is no longer significant (p = 0.082). So long bull markets are real but they're not magic: they mostly come from the fact that calm weeks come in groups. And calm weeks are mostly rising weeks. Keep that idea in mind, we'll come back to it in a second.</p>
+    
+    <p>One last check. Along this journey, we've computed quite a few p-values: the cycle tests, the bull market tests and the memory tests (Ljung-Box) we ran earlier on the returns. And here's a trap: the more tests you run, the more likely one of them looks significant by pure luck. With 16 tests at a 5% threshold, the chance that at least one passes by accident is about 56%. Not great!</p>
+    <p>To protect ourselves, we use the Benjamini–Hochberg correction, which makes each p-value a bit stricter depending on how many tests we ran. Here are all our results in one picture, before and after correction:</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/pvalues_summary.png' | relative_url }}"
+          alt="Summary of p-values for the NASDAQ's cycles, bull markets and memory, before and after Benjamini–Hochberg correction">
+      <figcaption></figcaption>
+    </figure>
+
+    <p>The good news: the correction doesn't change any verdict. Our findings fall into three groups.</p>
+    <div class="data-cards">
+      <div class="data-card"><strong>Rock solid</strong>
+        <p>The market remembers how much it moves. All the memory tests on the size of the moves (absolute and squared returns) are off the charts: big moves follow big moves and calm weeks follow calm weeks, for months.</p></div>
+      <div class="data-card"><strong>Weak</strong>
+        <p>The market barely remembers where it goes. Some tests on the direction of returns pass, but the effects are far too small to guess next week's direction. So no, this won't make you rich.</p></div>
+      <div class="data-card"><strong>Not real</strong>
+        <p>The 6.6-year cycle: random markets do just as well.</p></div>
+    </div>
+    <p>The rock solid result is the strongest of our whole study, and it explains a lot of what we saw: stubborn moods, hidden Calm and Crisis regimes, long bull markets.</p>
+    <h4>So, does history rhyme?</h4>
+    <p>At the start of this part, we wanted to know how the NASDAQ moves through cycles and moods. After 46 years of weekly data, fake markets and a few disappointments, here's what we can say:</p>
+    <p>There is no regular rhythm. The market does have swings, booms and slumps but they don't come back on a schedule: the cycles we thought we saw are no stronger than in random markets.</p>
+    <p>The market has moods and it is stubborn. About two thirds of the weeks are Bullish, moods last for weeks or months and the market almost always takes a short Neutral break before switching sides. A model that knew nothing about crashes found the big crises of the last 45 years on its own.</p>
+    <p>The market remembers how nervous it is, not where it's going. This is our most solid finding: calm follows calm and storms follow storms. That's what makes moods stubborn and bull markets long.</p>
+    <p>Every decade has its own personality. The 2000s were a rollercoaster, the 2010s a smooth ride and the 2020s have been rising, but nervously, with more Stressed weeks than any decade before.</p>
+    <p>So, was Mark Twain right? It seems so: the market doesn't repeat itself (there's no clock ticking until the next crash) but it does rhyme. The same patterns of stubborn moods and clustered storms come back decade after decade, each time in a different mix.</p>
+    <p><em>A few honest limits: we studied a single index without dividends, our moods depend on our own choices (40-week trend, 2% margin, 3 regimes), the regimes are found with hindsight and the 2020s only cover 6 years.</em></p>
+
     
   </section>
 
