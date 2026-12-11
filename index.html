@@ -50,7 +50,7 @@ layout: bttf
       <div class="plot-frame" data-src="{{ '/assets/plots/intro/bubble_def_cisco.html' | relative_url }}"></div>
       <figcaption>
         <strong>Cisco, 1995–2003: market value vs estimated fundamental value.</strong>
-        <br>Market value (orange line): share price * number of shares at the end of each month, from CRSP.
+        <br>Market value (orange line): share price * number of shares at the end of each month.
         <br>Fundamental value estimate (blue line): yearly revenue from Compustat  * January 1995 price-to-sales ratio i.e. what Cisco would be worth if investors had kept valuing each dollar of sales as before the mania.
         <br>Revenue is reported once a year, so the estimate moves in steps, and both lines start equal by construction. The shaded gap is how far the price ran above this estimate. Log scale, US$ billions.
       </figcaption>
@@ -71,12 +71,13 @@ layout: bttf
         This is why my first goal is to build a bubble detector...
       </p>
 
-      <h3>Fuel for the Bubble Radar</h3>
+      <h3>Fuel for the Bubble Detector</h3>
 
         <p>This detector needs fuel, we will need data to be able to interpret what has been happening these past four decades!</p>
 
         <p>Thankfully I have already done my reasearch and we will be using the following datasets:</p>
-        
+
+  
         <div class="carousel">
           <button class="carousel__btn" data-dir="-1" aria-label="Previous card">◀</button>
 
@@ -92,11 +93,11 @@ layout: bttf
 
         <br>
 
-        <p> Let's use weekly prices adjusted for stock splits, so splitting a share in two won't fool our radar
+        <p> Let's use weekly prices adjusted for stock splits, so splitting a share in two won't fool our detector
           and consider all stocks that ever entered the exchange, even if they later disappeared so we can have the full picture of the history.
         </p>
 
-      <h3>Building the Radar</h3>
+      <h3>Building the Detector</h3>
 
         <p>The first question worth asking is: what does the value of a stock actually represent?</p>
 
@@ -112,15 +113,11 @@ layout: bttf
 
         <p>The tricky part? We can observe $P$, but unfortunately nobody left us a column called "fundamental value" in our dataset. So we'll have to estimate it ourselves!</p>
 
-        <div class="data-cards">
-          <div class="data-card"><strong>1 - Estimate F</strong><p>Residual Income Model: book value plus the extra profits a company makes above what investors require.</p></div>
-          <div class="data-card"><strong>2 - Measure the gap</strong><p>$G_t = P_t / \widehat F_t - 1$. A price 50% above F means a gap of 50%.</p></div>
-          <div class="data-card"><strong>3 - Flag episodes</strong><p>Consecutive weeks with $G_t &gt; 0$ form a candidate bubble.</p></div>
-        </div>
-
-        <p>We can estimate F for about <strong>57%</strong> of the stock-weeks, so missing data are left as unknown.
-          And remember this for later but so far  we're using an economic threshold, not a statistical significance test.
-        </p>
+        <ol class="roadmap">
+          <li><strong>1 - Estimate F</strong><span>Residual Income Model: book value plus the extra profits a company makes above what investors require.</span></li>
+          <li><strong>2 - Measure the gap</strong><span>$G_t = P_t / \widehat F_t - 1$. A price 50% above F means a gap of 50%.</li>
+          <li><strong>3 - Flag episodes</strong><span>Consecutive weeks with $G_t \gt; 0$ form a candidate bubble.</span></li>
+        </ol>
 
         <details class="deep-dive">
           <summary> ⚠️ If you're brave enough, here is the full math behind how we estimate F and flag bubbles</summary>
@@ -286,13 +283,13 @@ layout: bttf
   <!-- Section 4: Episodes -->
   <section id="episodes"  class="chapter">
 
-    <h2>Tuning the Radar</h2>
+    <h2>Tuning the Detector</h2>
 
       <p>However accurately estimating fundamental value requires assumptions about future earnings, cash flows, and discount rates. 
         Even ratios like Price-to-Sales can look high simply because investors expect strong future growth.
       </p>
 
-      <p>So maybe our definition of a bubble is too mathenatical and the detector must ask a sharper, testable question: 
+      <p>So maybe our definition of a bubble is too mathematical and the detector must ask a sharper, testable question: 
         <strong>does a stock's price show statistical evidence of explosive behavior during certain periods?</strong>
       </p>  
 
@@ -301,12 +298,12 @@ layout: bttf
     
       <p>Now here's how our radar will proceed:</p>
 
-      <div class="data-cards">
-        <div class="data-card"><strong>1 · Scan</strong><p>Test many overlapping windows for explosive behavior, not the whole history at once.</p></div>
-        <div class="data-card"><strong>2 · Test</strong><p>In each window, test whether price moves amplify over time instead of just wandering.</p></div>
-        <div class="data-card"><strong>3 · Compare</strong><p>GSADF: is the strongest signal detected stronger than what random walks produce? (p ≤ 5%)</p></div>
-        <div class="data-card"><strong>4 · Date</strong><p>BSADF: mark weeks above the 95% threshold, at least 3 weeks in a row.</p></div>
-      </div>
+      <ol class="roadmap">
+        <li><strong>Scan</strong><span>Test many overlapping windows for explosive behavior, not the whole history at once.</span></li>
+        <li><strong>Test</strong><span>In each window, test whether price moves amplify over time instead of just wandering.</span></li>
+        <li><strong>Compare</strong><span>GSADF: is the strongest signal detected stronger than what random walks produce? (p ≤ 5%)</span></li>
+        <li><strong>Date</strong><span>BSADF: mark weeks above the 95% threshold, at least 3 weeks in a row.</span></li>
+      </ol>
 
       <details class="deep-dive">
         <summary>⚠️ If you're brave enough, here is the full math behind the radar</summary>
@@ -386,8 +383,6 @@ layout: bttf
       Our goal now will be to look at how the NASDAQ moves through market cycles and states.
     </p>
 
-    <p>As you probably guessed I am not going to let you go into this alone nor without any roadmap, to study the state of the market we need to properly define what this means to us.</p>
-
     <h4>What makes a market?</h4>
 
     <p>Instead of looking at daily stock entries per ticker we want to look at the NASDAQ as a whole, as one entity. 
@@ -420,16 +415,29 @@ layout: bttf
       </figcaption>
     </figure>
 
-    <p>The index level will be our main indicator throughout this study and from it we build 3 additional features:</p>
-    <ul>
-      <li>Weekly log return: how much the market moved over the week computed as $r_t = \ln(P_t / P_{t-1})$</li>
-      <li>Trend line: the average price over the last 40 weeks $MA_t = \frac{1}{40} \sum_{k=0}^{39} P_{t-k}$</li>
-      <li>Drawdown: the distance below the previous records  $DD_t = \frac{P_t}{\max_{s \le t} P_s} - 1$</li>
-    </ul>
+    <p>See, by viewing the NASDAQ as a market we go from a messy unintelligible representation to a single line.</p>
 
-    <div class="note">
-      We always take the logarithm of the index level, this is to ensure same percentage moves have the same size at every week $t$.
+    <p>The index level will be our main indicator throughout this travel 
+      and from it we build 3 additional tools we'll use along the way:</p>
+
+    <div class="data-cards">
+      <div class="data-card"><strong>Weekly move</strong><p>How much the market went up or down this week.</p></div>   
+      <div class="data-card"><strong>Trend line</strong><p>The average level over the last 40 weeks, i.e. where the market "usually" is.</p></div>      
+      <div class="data-card"><strong>Drawdown</strong><p>How far below its last record the market is. 0% means a new record.</p></div>    
     </div>
+        
+    <details class="deep-dive">    
+    <summary>⚠️ Open this at your own risk</summary>     
+      <ul>      
+      <li>Weekly log return: $r_t = \ln(P_t / P_{t-1})$</li>       
+      <li>Trend line (40-week moving average): $MA_t = \frac{1}{40} \sum_{k=0}^{39} P_{t-k}$</li>       
+      <li>Drawdown: $DD_t = \frac{P_t}{\max_{s \le t} P_s} - 1$</li>    
+      </ul>
+
+      <div class="note">
+        We always take the logarithm of the index level, this is to ensure same percentage moves have the same size at every week $t$.
+      </div>
+    </details>
 
     <p>Let's explore this new entity together so you can get some intuition about what we just built.</p>
 
@@ -440,12 +448,12 @@ layout: bttf
     <figure class="plot">
       <img src="{{ '/assets/plots/market/annual_returns.png' | relative_url }}"
           alt="NASDAQ return for each calendar year from 1981 to 2025">
-      <figcaption></figcaption>
+      <figcaption>NASDAQ return per calendar year.</figcaption>
     </figure>
 
     <p>Don't you see something weird about the plot ? <br>
       If we just look at it, it seems like the market had a great year in 2020, 
-      however (unless you were living under a rock) you would know that we had a rocky time in 2020. 
+      however (unless you were living under a rock) you would know that we had a rocky time that year. 
       You'll have to take my word for it but the market actually lost a third of its value in March 2020, 
       which is totally invisible here.
     </p>
@@ -461,22 +469,30 @@ layout: bttf
 
     <p> With this view of the market we can clearly see the March 2020 crash we talked about earlier.</p>
 
-    <p>Now you may think I am being too dramatic mathematically defining all of this, 
-      and that the market, much like many things in life follows a normal distribution. 
-      Allow me to prove you wrong...
+    <p>Now you may think I am being too dramatic by using all these maths 
+      and that the market, much like many things in life, simply follows a normal distribution. 
+      Well allow me to prove you wrong...
     </p>
 
     <figure class="plot">
       <img src="{{ '/assets/plots/market/return_distribution.png' | relative_url }}"
           alt="Histogram of weekly NASDAQ log returns compared with a normal distribution">
-      <figcaption></figcaption>
+      <figcaption>Weekly NASDAQ log returns compared with a normal distribution</figcaption>
     </figure>
 
-    <p>Clearly you can see that it doesn't, the market follows some more complicated rules... Let's get into it !</p>
+    <p>Clearly you can see that it doesn't, the market follows some more complicated rules... 
+      So let's continue our journey and dive into the market !</p>
+
+
+    <p>If you remember, I talked about market cycles and states earlier but this is too generic for us, we're true ADA scientists so we need a plan.</p>
+    
+    <ol class="roadmap">
+      <li><strong>Rhythm</strong><span>Does the market move in regular cycles?</span></li>
+      <li><strong>Moods</strong><span>Is it bullish, bearish or neutral, and does it stay that way?</span></li>
+      <li><strong>Is it real?</strong><span>Would a random market show the same patterns?</span></li>
+    </ol>
 
     <h4> Following the market's rythm & memory</h4>
-
-    <p>If you remember, I talked about market cycles but this is too generic for us, we're true ADA scientists after all.</p>
 
     <p>We have previously used the index level $P_t$ to describe the market at each week but we can further decompose it into: $\ln(P_t) = T_t + S_t$</p>
 
@@ -491,25 +507,28 @@ layout: bttf
     <figure class="plot">
       <img src="{{ '/assets/plots/market/index_levels.png' | relative_url }}"
           alt="NASDAQ index level since 1980, on a linear scale and on a log scale">
-      <figcaption></figcaption>
+      <figcaption>The NASDAQ index since 1980</figcaption>
     </figure>
 
-    <p>Regardless of wether we plot the index as a linear or logarithmic scale we can see that it keeps on growing and nothing looks like what we picture when talking about cycles.</p>
-    <p>Thankfully our good friends Hodrick & Prescott have figured it out for us. 
-      They created a filter that separates a times series into a smooth long-term trend and a cyclical component. 
-      We will keep using the logarithm of the index so that swings of the same percentage keep being comparable across decades. </p>
-    <p>The filter find a trend that balances two objectives:</p>
-    <ul>
-      <li>staying close to the original data</li>
-      <li>remaining smooth</li>
-    </ul>
+    <p>Looking at the index level over the years, the market shows a steady long-run rise, 
+      but don't be fooled, this doesn't mean there are no shorter-term swings.
+    </p>
+    <p> What this tells us is that in order to find cycles, 
+      we first need to remove the overall trend $T_t$!
+    </p>
+
+    <p>Thankfully, my good friends Hodrick & Prescott built a filter for exactly this:
+      it draws the smoothest possible line that still follows the market. 
+      That line is the trend $T_t$, and whatever is left over is the swing $S_t$.
+    </p>
 
     <p>Let's see how well the detected trend fits our market index:</p>
 
     <figure class="plot">
       <img src="{{ '/assets/plots/market/hp_trend.png' | relative_url }}"
           alt="Log NASDAQ index with the smooth trend drawn by the HP filter">
-      <figcaption></figcaption>
+      <figcaption><strong>HP decomposition</strong> $\ln P_t$ and its trend $T_t$.
+        $T_t$ minimises fit error plus a penalty on its curvature; the gap between the two curves is $S_t$.</figcaption>
     </figure>
 
     <p>Well now you can thank Hodrick & Prescott for their work as our detected trend moves accordingly with the market. </p>
@@ -518,7 +537,8 @@ layout: bttf
     <figure class="plot">
       <img src="{{ '/assets/plots/market/hp_swings.png' | relative_url }}"
           alt="Distance of the log NASDAQ index from its HP trend: booms above, slumps below">
-      <figcaption></figcaption>
+      <figcaption><strong>HP cycle</strong> $S_t = \ln P_t - T_t$.
+        $S_t \gt; 0$: boom, $S_t \lt; 0$: slump. Range from -0.58 (2002) to +0.8 (2000), in log units (~% for small values).</figcaption>
     </figure>
 
     <p>Well, this looks interesting... But if you have a bit of trouble understanding what you're seeing, let me help you:</p>
@@ -527,25 +547,250 @@ layout: bttf
       A negative swing, a <span class="tag tag-slump">slump</span>, means it is below.
     </p>
 
-    <p>But remember that we're not talking about bubbles anymore, 
-      so our  swings measure how far the market has strayed from its normal path, not whether it is currently rising or falling.
-    </p>
-
     <div class="note">
       We're not talking about bubbles anymore! A swing measures how far the market has strayed from its normal path,
       not whether it is currently rising or falling.
     </div>
 
+    <p>So now we have removed the trend from the market and are left with the swings, 
+      we will once again need to use some of my tools to explore them:
+     </p>
 
-
-    <p>So now we have removed the trend from the market and are left with the swings, here is our game plan for swings:</p>
-    <div class="data-cards">
-      <div class="data-card"><strong>1 - Long cycles</strong><p>Do some swings repeat with a typical length?</p></div>
-      <div class="data-card"><strong>2 - Swing by swing</strong><p>Look at each swing on its own to see what extra information it gives.</p></div>
-      <div class="data-card"><strong>3 - Week to week</strong><p>Zoom in on much shorter cycles, from one week to the next.</p></div>
-    </div>
+    <ol class="roadmap">
+      <li><strong>Prism</strong><span>Do some swings repeat with a typical length?</span></li>
+      <li><strong>Scissors</strong><span>Does looking at each swing on its own give us extra information?</span></li>
+      <li><strong>Magnifying Glass</strong><span>When zooming in on much shorter cycles, does one week impact the next?</span></li>
+    </ol>
 
     <p>With this we might be able to see if the market truly presents some repetitive behaviour.</p>
+
+    <div class="data-card tool-card">
+      <strong>🔺 Tool 1 - The Prism</strong>
+    </div>
+
+    <p>This might not ring a bell to you, so let me call another old friend of mine: Fourier.
+      He's gonna help us find out whether swings repeat with a typical length
+    </p>
+
+    <p>His idea is to decompose swings into different waves: his methods works like a prism. 
+      A prism splits white light into colours, and a Fourier series splits our swings
+      into regular waves of different lengths. It also tells us how much of the swinging each wave carries.
+    </p>
+
+    <details class="deep-dive">
+      <summary>⚠️ Open this at your own risk</summary>
+      <p>For a series $S_0, \dots, S_{N-1}$, the discrete Fourier transform is</p>
+      <p>$$X(f) = \sum_{t=0}^{N-1} S_t \, e^{-i 2\pi f t}, \qquad f = \frac{k}{N}, \; k = 1, \dots, \frac{N}{2}$$</p>
+      <ul>
+        <li>$t$: week number, $N \approx 2{,}400$ weeks</li>
+        <li>$f$: frequency (cycles per week), so the wave length is $1/f$ weeks</li>
+      </ul>
+      <p>The power of each frequency is $P(f) = |X(f)|^2 / N$. The powers of all the waves add up to the
+        variance of the swings, so $P(f) / \sum P$ is the share of the swinging carried by that wave.
+        The plot of all these shares is the periodogram.</p>
+    </details>
+    
+    <div class="note">
+      We only look for cycles between 1.5 and 15 years: shorter ones are noise,
+      and longer ones wouldn't repeat enough times in our 45 years of data.
+    </div>
+
+    <p>Now enough talking, let's get to plotting!</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/periodogram.png' | relative_url }}"
+          alt="Periodogram of the swings, 1980–2025">
+      <figcaption><strong>Periodogram of $S_t$: share $P(f)/\sum P$ per period $1/f$.</strong>
+        In the 1.5–15 y band, peaks at 6.6 y (≈ 17%) and 3.6 y (≈ 16%) carry about a third of the variance.</figcaption>
+    </figure>
+
+    <p>Well... Do you understand what this plot is telling us ? </p>
+
+    <p>A peak is a frequency whose power is larger than its neighbours', and it indicates a typical length of the swings. 
+      So we define the dominant cycle length as the length $\frac{1}{f}$ of the strongest peak between 1.5 and 15 years.
+    </p>
+    <p>This means that our candidate cycle lengths are ~3.6 and ~6.6 years; 
+      together these two lengths account for about a third of all the swinging.</p>
+
+    <p>Let's see how the candidate length of 6.6 years fits our market swings.</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/wave_overlay.png' | relative_url }}"
+          alt="Overlay of the swings with a 6.6-year sine wave">
+      <figcaption><strong>$S_t$ vs its $k = 7$ Fourier component (period $N/k \approx 6.6$ y).</strong>
+        The wave's amplitude (~0.09) is far below the swings' extremes (+0.8, -0.58).</figcaption>
+    </figure>
+
+    
+    <p>Seeing this plot, are you thinking what I am thinking? <br>
+      The  sine wave roughly matches the periodicity of cycles but not their size.
+    </p>
+    <p> Indeed the periodogram summarizes 46 years of swings in a single number per wave length, 
+      it assumes that every cycle has the same length and size but we still don't know anything about when they start or end.
+    </p>
+      
+    <p>It feels like we're missing something...</p>
+
+    <p>Let's try another way to do this: let's consider waves of the market individually.</p>
+
+    <p>How are we going to do this ? Well did you bring any scissors ?</p>
+
+    <div class="data-card tool-card">
+      <strong>✂️ Tool 2 - Scissors</strong>
+    </div>
+    
+    <p>The idea is to cut the market index plot waves into individual rises and falls using turning points: 
+      peaks & throughs of the swings.
+    </p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/scissors_diagram.png' | relative_url }}">
+    </figure>
+
+    <p>Let's see what this looks like for our market:</p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/swing_turning_points.png' | relative_url }}"
+          alt="Swings turning points across the whole NASDAQ">
+      <figcaption><strong>Turning points of $S_t = \ln P_t - T_t$.</strong>
+        ▲ local minima, ▼ maxima between them; moves under 0.10 log units ignored, giving 17 cycles.</figcaption>
+    </figure>
+
+    <p>Alright now that we have isolated swings let's measure them: 
+      we want compare their duration and amplitude to see if there is anything interesting there.
+    </p>
+
+    <figure class="plot">
+      <img src="{{ '/assets/plots/market/swing_measures.png' | relative_url }}"
+          alt="Swings turning points across the whole NASDAQ">
+      <figcaption><strong>Duration and amplitude of the 17 trough-to-trough cycles.</strong>
+        Left: median 2.5 y, max ≈ 4.5 y, all below the 6.6 y peak. 
+        Right: no relation between length and amplitude.</figcaption>
+    </figure>
+
+    <p>So here is the result of our findings:</p>
+
+    <div class="stats">
+      <div><span>17</span>swing cycles since 1980</div>
+      <div><span>2.5 y</span>typical length</div>
+      <div><span>~4 y</span>longest cycles</div>
+      <div><span>200%</span>dot-com swing above trend</div>
+    </div>
+
+    <p>You'll notice that no cycle comes anywhere near 6.6 years, even with a stricter rule (20% deep: 15 cycles, median 2.8 years).
+      And a long cycle is not necessarily a big one: the dot-com cycle lasted just 2.5 years, while the two longest rose less than 30%.</p>
+    <p>So you might be wondering if one of our instrument is broken, well neither is! 
+      They simply measure different things.
+    </p>
+
+    <div class="data-cards">
+      <div class="data-card"><strong>Prism</strong><p>Listens for the loudest waves. A few huge booms and crashes drown everything else out.</p></div>
+      <div class="data-card"><strong>Scissors</strong><p>Gives every cycle one vote, however small.</p></div>
+    </div>
+    <p>The 6.6-year "heartbeat" is just the spacing between the market's biggest explosions.
+      Is even that real, or is it noise playing tricks on us? Be patient, we'll test this soon.
+    </p>
+
+    <p>Does this help you understand the market a little better? As you can see, the market is not a clock:
+      booms and slumps do come and go, but never on a fixed schedule. That's your first lesson as a market scientist:
+      the next time someone tells you "a crash is due, it's been 7 years", be very suspicious!</p>
+
+    <p>But notice that our prism and scissors only looked at the big picture, months and years at a time.
+      What if the market's secrets hide in much smaller moves? 
+      Time to zoom in, week by week.</p>
+
+    <div class="data-card tool-card">
+      <strong>🔍 Tool 3 - The Magnifying Glass</strong>
+    </div>
+
+    <p>If you remember, I mentioned one last tool: the magnifying glass. Forget years and decades,
+      we now look at the market one week at a time and ask a simple question:
+      <strong>does this week tell us anything about the next one?</strong></p>
+
+    <p>There are actually two ways the market could "remember" its past:</p>
+    <div class="data-cards">
+      <div class="data-card"><strong>Direction</strong><p>Does a rising week tend to be followed by another rising week?</p></div>
+      <div class="data-card"><strong>Size</strong><p>Does a big week (up <em>or</em> down) tend to be followed by another big week?</p></div>
+    </div>
+
+    <p>To find out, we use the autocorrelation: we take every week since 1980 and check how similar it is to the week
+      $k$ weeks before it, for $k$ from 1 to 52.</p>
+
+    <details class="deep-dive">
+      <summary>⚠️ Open this at your own risk</summary>
+      <p>The autocorrelation at lag $k$ of the weekly log returns $r_t = \ln P_t - \ln P_{t-1}$ is</p>
+      <p>$$\rho(k) = \frac{\mathrm{Cov}(r_t, r_{t-k})}{\mathrm{Var}(r_t)}$$</p>
+      <p>We compute it for $r_t$ (direction) and for $|r_t|$ and $r_t^2$ (size).
+    </details>
+
+     <figure class="plot">
+      <img src="{{ '/assets/plots/market/return_acf.png' | relative_url }}"
+          alt="Swings turning points across the whole NASDAQ">
+      <figcaption>Each bar shows the correlation $\rho(k)$ between a week and the week $k$ weeks earlier, 
+        computed over all pairs of weeks from 1980 to 2025. 
+        The shaded band is the 95% interval under "no autocorrelation": bars inside it are compatible with zero.
+      </figcaption>
+    </figure>
+
+    <p>Look at the top panel first: almost every bar sits inside the band. Knowing whether the market went up
+      or down this week tells you nothing about next week. 
+      Now look below: the bars are above the band, at every single lag.</p>
+
+    <p>However simply judging bar one by one can full us, let's test the significance of our findings using the Ljung-Box test</p>
+
+    <details class="deep-dive">
+      <summary>⚠️ Open this at your own risk</summary>
+      <p>To test all lags at once instead of one bar at a time, we use the Ljung-Box statistic</p>
+      <p>$$Q(k) = n(n+2)\sum_{j=1}^{k}\frac{\hat\rho(j)^2}{n-j}$$</p>
+      <p> With the following hypotheses</p>
+      <p>$H_0$: $\rho(1) = \dots = \rho(k) = 0$ (no memory up to lag $k$). $H_1$: at least one is non-zero.</p>
+    </details>
+
+    <p> The idea of this test is to answer the following question: </p>
+
+    <div class="verdict">
+      <p class="verdict__q">Taken together, are the first $k$ autocorrelations all zero?</p>
+      <div class="verdict__paths">
+        <div class="verdict__path">
+          <span>p ≥ 5%</span>
+          <strong>Could be luck</strong>
+          <p>the squared sum of autocorrelations is too small</p>
+        </div>
+        <div class="verdict__path verdict__path--yes">
+          <span>p &lt; 5%</span>
+          <strong>The market remembers</strong>
+          <p>The squared sum of autocorrelations gets large enough to be significant</p>
+        </div>
+      </div>
+    </div>
+  
+    <p>Let's run it looking back a month, a quarter, half a year and a full year. But a good scientist never trusts a
+      single number, so we also consioder the autocorrelation $\rho(k)$ itself: how strong the memory is,
+      from 0 (none) to 1 (a perfect copy).</p>
+
+    <table class="versus">
+      <thead>
+        <tr><th rowspan="2">Horizon $k$</th><th colspan="2">Direction $r_t$</th><th colspan="2">Size $|r_t|$</th></tr>
+        <tr><th>$\rho(k)$</th><th>p-value</th><th>$\rho(k)$</th><th>p-value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>one month</td>   <td>-0.01</td><td>0.098</td>            <td class="big">0.24</td><td class="big">&lt; 0.0001</td></tr>
+        <tr><td>one quarter</td> <td>-0.01</td><td class="weak">0.002</td><td class="big">0.15</td><td class="big">&lt; 0.0001</td></tr>
+        <tr><td>half a year</td> <td>0.03</td> <td class="weak">0.014</td><td class="big">0.15</td><td class="big">&lt; 0.0001</td></tr>
+        <tr><td>one year</td>    <td>-0.04</td><td class="weak">0.002</td><td class="big">0.13</td><td class="big">&lt; 0.0001</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      With about 2,400 weeks, the test is powerful enough to detect even very small autocorrelations. 
+      A significant result therefore says that some memory exists, not that it is large: 
+      this is why we consider the p-values together with the size of the autocorrelations.
+    </div>
+
+    <p> Well the test does confirm our intial suspicions: the market seems to remember its size but not its direction.</p>
+
+    <p>And that's a very interesting clue... If the market switches between calm and stormy periods that last,
+      maybe we can describe it as having <strong>moods</strong>. Let's find out!</p>
 
     <!--2nd part of market study-->
     <h4>The market is moody</h4>

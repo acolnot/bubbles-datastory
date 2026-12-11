@@ -56,7 +56,6 @@ body {
 .plot img { display: block; width: 100%; height: auto; }
 
 /* datasets presentation */
-
 /* carousel: arrows on the sides, cards in one horizontal row that snaps card by card */
 .carousel { display: flex; align-items: center; gap: 10px; }
 .carousel .data-cards { display: block; flex: 1; margin: 0; padding: 4px 4px 8px; }
@@ -73,6 +72,11 @@ body {
 .data-card strong { font-family: 'Orbitron', sans-serif; color: #C05212; }
 .data-card p { margin: 6px 0 0; font-size: .9rem; }
 
+/* tool card*/
+.tool-card { max-width: 520px; margin: 40px auto 24px; text-align: center; }
+.tool-card strong { font-size: 1.2rem; }
+
+
 /* visual equation */
 .equation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
   gap: 12px; margin: 24px 0; font-family: 'Orbitron', sans-serif; font-size: 2rem; }
@@ -84,6 +88,75 @@ body {
 /* collapsing box */
 .deep-dive { border-left: 4px solid #C05212; background: rgba(19,24,75,.04); padding: 10px 16px; margin: 0 0 20px; border-radius: 0 6px 6px 0; }
 .deep-dive summary { cursor: pointer; font-weight: 700; color: #C05212; }
+
+/*roadmap*/
+.roadmap {
+  list-style: none; counter-reset: stop;
+  display: flex; gap: 24px;
+  margin: 32px 0; padding: 0;
+  position: relative;
+}
+.roadmap::before {
+  content: ""; position: absolute;
+  top: 22px; left: 22px; right: 22px;
+  border-top: 2px dashed #C05212;
+}
+.roadmap li {
+  flex: 1; position: relative;
+  counter-increment: stop;
+}
+.roadmap li::before {
+  content: counter(stop);
+  display: grid; place-items: center;
+  width: 44px; height: 44px; margin-bottom: 12px;
+  border-radius: 50%;
+  background: #13184b; color: #fdfbf7;
+  border: 2px solid #C05212;
+  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  position: relative;
+}
+.roadmap strong {
+  display: block; color: #C05212;
+  font-family: 'Orbitron', sans-serif; margin-bottom: 4px;
+}
+.roadmap span { color: #13184b; }
+@media (max-width: 700px) {
+  .roadmap { flex-direction: column; }
+  .roadmap::before { top: 22px; bottom: 22px; left: 22px; right: auto;
+                     border-top: none; border-left: 2px dashed #C05212; }
+  .roadmap li { padding-left: 60px; }
+  .roadmap li::before { position: absolute; left: 0; top: 0; }
+}
+
+/* versus box */
+.versus { border-collapse: collapse; margin: 20px auto; font-family: 'Share Tech Mono', monospace; }
+.versus th { background: #13184b; color: #fdfbf7; padding: 8px 16px; }
+.versus td { border-bottom: 1px solid #13184b33; padding: 8px 16px; text-align: center; }
+.versus th[colspan] { border-bottom: 1px solid #fdfbf755; }
+.versus td.big  { color: #C05212; font-weight: bold; }
+.versus td.weak { color: #C05212; opacity: .55; }
+
+/* verdict */
+.verdict { margin: 32px 0; text-align: center; }
+.verdict__q {
+  display: inline-block; margin: 0 0 28px; padding: 10px 18px;
+  background: #13184b; color: #fdfbf7; border-radius: 8px;
+  font-family: 'Orbitron', sans-serif; font-size: .95rem;
+  position: relative;
+}
+.verdict__q::after {                       /* the fork: a short line going down */
+  content: ""; position: absolute; left: 50%; bottom: -20px;
+  height: 20px; border-left: 2px dashed #C05212;
+}
+.verdict__paths { display: flex; gap: 20px; }
+.verdict__path {
+  flex: 1; padding: 16px; border: 2px solid #13184b; border-radius: 8px;
+}
+.verdict__path span   { display: block; font-family: 'Orbitron', sans-serif; font-size: 1.3rem; margin-bottom: 4px; }
+.verdict__path strong { display: block; margin-bottom: 6px; }
+.verdict__path p      { margin: 0; font-size: .9em; }
+.verdict__path--yes   { background: #C05212; border-color: #C05212; color: #fdfbf7; }
+@media (max-width: 700px) { .verdict__paths { flex-direction: column; } }
 
 /* note box*/
 .note {
