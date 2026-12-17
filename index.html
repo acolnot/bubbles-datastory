@@ -147,7 +147,7 @@ layout: bttf
 
         <ol class="roadmap">
           <li><strong>1 - Estimate F</strong><span>Residual Income Model: book value plus the extra profits a company makes above what investors require.</span></li>
-          <li><strong>2 - Measure the gap</strong><span>We express the gap as a share of the price, $g_t = 1 - \widehat F_t/P_t$. For a \$100 share with an estimated value of \$30, the gap is 70%.</span></li>
+          <li><strong>2 - Measure the gap</strong><span>We express the gap as a share of the price, $G_t = 1 - \widehat F_t/P_t$. For a \$100 share with an estimated value of \$30, the gap is 70%.</span></li>
           <li><strong>3 - Flag episodes</strong><span>Look for a price above $F$ and a valuation ratio unusually high for the stock's own recent history. Keep stretches of at least three consecutive weeks.</span></li>
         </ol>
 
@@ -186,21 +186,19 @@ layout: bttf
           <br>
 
           <p><strong>When does the radar call it a candidate bubble?</strong> 
-            We measure the relative gap with respect to $F$, $G_t=P_t/\widehat F_t-1$.
+            If the price exceeds the estimated fundamental value, we compare today's valuation ratio with 
+            its median over the previous three years (156 weeks), 
+            using only earlier observations and requiring at least 117 valid weeks. 
+            The ratio must exceed 1.5 times this median, and both conditions must hold for at least three consecutive weeks.
           </p>
-          <p>A positive gap is our first condition and we compare today's valuation ratio 
-            $P_t/\widehat F_t$ with its median over the previous three years, 
-            using only earlier observations and requiring at least 117 valid weeks.
-          </p>
-          <p>The refined radar flags a week if:</p>
+          <p>Formally the refined radar flags a week if:</p>
           <p> $$ P_t \gt \widehat F_t \qquad \text{and} \qquad
-          \frac{P_t/\widehat F_t}{\operatorname{median}_{s\lt t}(P_s/\widehat F_s)}\gt1.5,$$
+          \frac{P_t/\widehat F_t}{\operatorname{median}_{t-156\lt s \lt t}(P_s/\widehat F_s)}\gt1.5,$$
           </p>
-          <p>where the median uses the trailing 156 calendar weeks. 
-            We retain runs of at least three consecutive flagged weeks. 
-            For a more demanding economic reading, we also require $P_t>F_{\mathrm{high},t}$ 
-            while keeping the same historical reference, and date the resulting runs again. 
-            Our main detection notebook compares alternative windows, thresholds and durations.
+          <p>For a more conservative detection, we also require the price to exceed our highest fundamental value estimate, 
+            F_high, while keeping the valuation ratio and its historical reference based on the central estimate. 
+            We then re-date the resulting episodes using the same minimum duration. 
+            This stricter scenario is our main sample for historical comparisons, while the central scenario serves as a robustness check.
           </p>
         </details>
 
@@ -554,6 +552,13 @@ layout: bttf
       {% include fig.html src="/assets/plots/comparison/comparison-extra-technology-episodes.png" 
       alt="Technology vs other industries: peak gap and burst rate per decade" 
       caption="<strong>Technology vs other industries.</strong>" %}
+
+      <div class="note">
+        <p>We must interpret this cautiously. 
+          When using our central estimate of the fundamental value instead, the ranking reverses for 2020–25. 
+          Whether technology is more crash-prone therefore depends on our bubble detection criteria.</p>
+      </div>
+
 
     <hr class="divider">
 
