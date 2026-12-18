@@ -501,9 +501,8 @@ layout: bttf
         caption="<strong>How big the gap got, decade by decade.</strong> 
         Dot: median. Line: middle half of episodes. Right: share of weeks we could value." %}
 
-      <p>What did change is the size of the gap. At its peak, a typical recent bubble sits 
-        <strong>92.6%</strong> above our estimate, up from 82.6% in the 2010s.
-        Put differently: for a \$100 stock, our model says it's worth \$7.40. 
+      <p>What did change is the size of the gap. At its peak, <strong>92.6%</strong> of a typical recent bubble's price is unexplained by our fundamental value estimate, up from 82.6% in the 2010s.
+        Put differently: for a \$100 stock, our model says it's worth \$7.40.
         Careful though: that doesn't tell us how far the price will fall.</p>
 
       <p>Well we're starting to get you the answers you came to me for, 
@@ -1428,8 +1427,8 @@ layout: bttf
       </div>
       <div class="data-card">
         <strong>The alarm threshold</strong>
-        <p>Every week, the machine gives a bubble risk score to each stock. We only consider the 5% of stocks with the highest risk score.</p>
-      </div>
+          <p>Every week, the machine gives a bubble risk score to each stock. To evaluate it, we select the 5% highest-scoring stock-weeks across the entire test period.</p>
+        </div>
     </div>
 
      <h3>Picking the Engine</h3>
@@ -1483,9 +1482,9 @@ layout: bttf
 
       <p>Now here comes the big moment! We are going to fly the machine to 2023-2025.</p>
 
-      <p>To see how it performs, we compare it against a simple baseline, the variable we detected as most important: distance to the 52-week high.
-       We rank stocks per week according to this variable, and flag the top 5%, just as we do with the model.</p>
-
+      <p>For this test flight, we use XGBoost with stock characteristics only, since adding market indicators did not improve performance.
+        We compare it with a simple baseline, the variable we detected as most important: distance to the 52-week high.
+        Both are evaluated using the same top 5% cutoff across the entire test period.</p>
       <p>Let's see if our model performs better:</p>
 
       {% include fig.html src="/assets/plots/ml/test_flight.png"
@@ -1497,8 +1496,8 @@ layout: bttf
         <thead><tr><th></th><th>Our machine</th><th>52-week high alone</th></tr></thead>
         <tbody>
           <tr><td>AUC</td><td class="big">0.805</td><td class="weak">0.75</td></tr>
-          <tr><td>Starts in the top 5%, vs random</td><td class="big">×9.2</td><td class="weak">×3.8</td></tr>
-          <tr><td>Starts detected</td><td class="big">46.2%</td><td class="weak">19.1%</td></tr>
+          <tr><td>Positive stock-weeks in the top 5%, vs random</td><td class="big">×9.2</td><td class="weak">×3.8</td></tr>
+          <tr><td>Positive stock-weeks detected</td><td class="big">46.2%</td><td class="weak">19.1%</td></tr>
         </tbody>
       </table>
 
@@ -1513,23 +1512,23 @@ layout: bttf
 
     <h3>Where it fails</h3>
 
-      <p>What type of episodes does our model detect and which ones are missed?
-        We compare the average of each variable for detected and missed starts.
+        <p>What type of episodes does our model detect and which ones are missed?
+        We compare the average of each variable for detected and missed positive stock-weeks (weeks that precede a start).
         The longer the grey line, the more the two groups differ on that characteristic.</p>
 
       {% include fig.html src="/assets/plots/ml/detected_vs_missed.png"
         alt="Average characteristics of detected versus missed episode starts"
-        caption="<strong>Detected vs missed.</strong> Average within-week rank of each characteristic (0.5 = median) for starts flagged in the top 5% and for missed ones.
+        caption="<strong>Detected vs missed.</strong> Average within-week rank of each characteristic (0.5 = median) for positive stock-weeks flagged in the top 5% and for missed ones.
         Longer grey segment = bigger difference." %}
 
       <div class="data-cards">
         <div class="data-card">
           <strong>Detected</strong>
-          <p>The machine mostly finds starts in stable stocks that are already rising and close to their 52-week high.</p>
+          <p>The machine mostly flags pre-start weeks in stable stocks that are already rising and close to their 52-week high.</p>
         </div>
         <div class="data-card">
           <strong>Missed</strong>
-          <p>It misses starts in ordinary stocks, with no clear warning sign in their past prices or trading volume.</p>
+          <p>It misses pre-start weeks in ordinary stocks, with no clear warning sign in their past prices or trading volume.</p>
         </div>
       </div>
 
@@ -1556,8 +1555,7 @@ layout: bttf
 
     <h3>What do we do with our machine?</h3>
 
-      <p>Well we've seen that it detects about 46.2% of the starts, but has many false alarms. So should you use it to travel to the future and bet on stocks?</p>
-
+      <p>Well we've seen that it detects about 46.2% of the positive stock-weeks, but has many false alarms. So should you use it to travel to the future and bet on stocks?</p>
       <p>Sadly no...</p>
 
       <p>However we still learn some things from the time machine.</p>
